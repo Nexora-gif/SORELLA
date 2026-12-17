@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/dm-sans/wght.css';
+
+/* Los valores --marca-* vienen de config.js; se insertan en index.html. */
+@theme {
+  --color-crema: var(--marca-fondo);
+  --color-lino: var(--marca-fondo-alt);
+  --color-espresso: var(--marca-texto);
+  --color-rosa: var(--marca-acento);
+  --color-champagne: var(--marca-detalle);
+  --color-error: var(--marca-error);
+
+  --font-serif: 'Cormorant Garamond Variable', 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+
+  --ease-seda: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    background: var(--color-crema);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-crema);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    /* Ancho de la barra de scroll mientras hay un panel abierto (ver Overlay). */
+    padding-right: var(--barra, 0px);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+
+  section:focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-rosa);
+    color: var(--color-espresso);
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Un mismo baño de luz cálida para fotos de autores distintos. */
+@utility foto {
+  filter: sepia(0.1) saturate(0.94);
+}
+
+/* Velo del Hero: protege la lectura del menú y del titular sin apagar la foto. */
+@utility velo {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-espresso) 94%, transparent) 0%,
+    color-mix(in srgb, var(--color-espresso) 72%, transparent) 28%,
+    color-mix(in srgb, var(--color-espresso) 12%, transparent) 62%,
+    color-mix(in srgb, var(--color-espresso) 10%, transparent) 78%,
+    color-mix(in srgb, var(--color-espresso) 60%, transparent) 100%
+  );
+}
+
+@utility titular {
+  font-size: clamp(2.75rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+}
+
+/*
+ * Borde de betún: ondas como las de una duya alrededor de un vintage cake.
+ * Se dibuja con degradados y toma el color de fondo de la sección.
+ */
+@utility onda-arriba {
+  position: relative;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - 1px);
+    height: var(--onda, 14px);
+    background-size: calc(var(--onda, 14px) * 2) var(--onda, 14px);
+    background-repeat: round no-repeat;
+    background-image: radial-gradient(
+      circle var(--onda, 14px) at 50% 100%,
+      var(--onda-color) 96%,
+      transparent
+    );
+    pointer-events: none;
+  }
+}
