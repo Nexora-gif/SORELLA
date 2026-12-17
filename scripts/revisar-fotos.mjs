@@ -2,12 +2,13 @@
 // Las de /public se revisan solas en cada `npm run build`.
 import { config } from '../config.js'
 
-const { photos, gallery, categories, products, celebrationEvents } = config
+const { photos, gallery, categories, products, celebrationEvents, cakeDesigner } = config
 const urls = new Set(
   [
     ...Object.values(photos),
     ...gallery,
-    ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
+    cakeDesigner.photo,
+    ...[...categories, ...products, ...celebrationEvents, ...cakeDesigner.coatings].map(({ photo }) => photo),
   ]
     .map(({ url }) => url)
     .filter((url) => url.startsWith('https://')),

@@ -22,7 +22,7 @@ const validate = (values: CelebrationForm) => ({
     values.guests && !/^[1-9]\d{0,4}$/.test(values.guests) ? 'Escribe solo el número.' : undefined,
 })
 
-export function Celebration() {
+export function Celebration({ onDesign }: { onDesign: () => void }) {
   const [eventId, setEventId] = useState(celebrationEvents[0].id)
   const [sentUrl, setSentUrl] = useState<string | null>(null)
   const { values, errors, set, submit, form } = useForm(EMPTY, validate)
@@ -38,7 +38,7 @@ export function Celebration() {
     <section
       id="celebraciones"
       tabIndex={-1}
-      aria-label={texts.customTileLink}
+      aria-label={texts.celebrationTitle}
       className="onda-arriba bg-lino [--onda-color:var(--color-lino)]"
     >
       <div className="mx-auto max-w-[100rem] px-5 py-20 sm:px-6 lg:px-10 lg:py-32">
@@ -49,6 +49,9 @@ export function Celebration() {
           />
           <Reveal className="lg:col-span-4">
             <p className="max-w-[40ch] text-lg leading-relaxed">{texts.celebrationText}</p>
+            <button type="button" aria-haspopup="dialog" onClick={onDesign} className="mt-3 min-h-11 text-left">
+              <span className={linkClass}>{texts.celebrationSmallCake}</span>
+            </button>
           </Reveal>
         </div>
 

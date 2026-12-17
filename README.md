@@ -13,7 +13,7 @@ npm run fotos          # comprueba que las fotos alojadas en internet respondan
 
 ## Adaptar a otro cliente
 
-1. Edita **`config.js`**: nombre, eslogan, WhatsApp, redes, colores, textos, categorías, productos y datos para Google.
+1. Edita **`config.js`**: nombre, eslogan, WhatsApp, redes, colores, textos, categorías, productos, opciones y precios del diseñador de pasteles, y datos para Google.
 2. Reemplaza **`public/vista-previa.jpg`** (1200 × 630 px, menos de 300 KB). Es la imagen que sale al compartir el enlace.
 3. Guarda las fotos propias en **`public/fotos/`** y úsalas en `config.js` con `fotoPropia('archivo.jpg', 'Descripción')`.
 4. Ejecuta `npm run build`. Si falta una foto, se repite un id o un color está mal escrito, el build se detiene y dice qué corregir.
@@ -29,6 +29,7 @@ La vista previa en WhatsApp necesita la dirección completa del sitio. Vercel y 
 - `config.js`: datos del cliente
 - `src/sections`: secciones de la página, detalle de producto y pedido
 - `src/components`: piezas compartidas (botones, campos, fotos, paneles, animaciones)
+- `src/lib/design.ts`: cálculo y resumen del pastel diseñado
 - `src/cart`: estado del pedido y guardado en `localStorage`
 - `src/lib`: mensajes de WhatsApp, horario, validación y formato
 - `scripts`: revisión de datos y metadatos al compilar

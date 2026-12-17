@@ -129,12 +129,17 @@ export const config = {
     catalogTitle: 'Elige tu antojo',
     searchPlaceholder: 'Buscar: fresa, café, Lotus',
     customTileTitle: '¿Imaginas algo que no está aquí?',
-    customTileLink: 'Diseña tu celebración',
+    customTileLink: 'Diseña tu pastel',
+
+    designerTitle: 'Diseña tu pastel',
+    designerText: 'Elige cada detalle y míralo tomar forma.',
+    designerProductName: 'Pastel diseñado',
 
     celebrationTitle: 'Hay momentos que merecen algo especial',
     celebrationText:
-      'Cuéntanos qué estás celebrando y diseñamos contigo el pastel, la mesa de postres o el catering.',
+      'Para bodas y eventos grandes. Cuéntanos qué estás celebrando y preparamos contigo el pastel, la mesa de postres o el catering.',
     celebrationQuestion: '¿Qué vamos a celebrar?',
+    celebrationSmallCake: '¿Buscas solo un pastel? Diséñalo aquí',
     styleHint: 'Colores, temática o un pastel que te haya gustado',
     detailsHint: 'Sabores, alergias, lugar de entrega o lo que debamos saber',
 
@@ -296,12 +301,12 @@ export const config = {
     },
   ],
 
-  // ─── 8. EVENTOS DE "DISEÑA TU CELEBRACIÓN" ──────────────────────────────
+  // ─── 8. BODAS Y EVENTOS GRANDES ─────────────────────────────────────────
   celebrationEvents: [
     {
-      id: 'cumpleanos',
-      name: 'Cumpleaños',
-      photo: fotoUnsplash('photo-1765150399819-ed5b9e13ff1b', 'Dos manos sostienen un pastel vintage de corazón con velas encendidas', '70% 45%'),
+      id: 'bodas',
+      name: 'Bodas',
+      photo: fotoUnsplash('photo-1764380746142-b35392fe7428', 'Pastel blanco de tres pisos con guirnaldas de betún y cerezas', '50% 60%'),
     },
     {
       id: 'aniversarios',
@@ -309,19 +314,79 @@ export const config = {
       photo: fotoUnsplash('photo-1788876892990-1262984c37b2', 'Pastel blanco decorado con rosas naturales'),
     },
     {
-      id: 'bodas',
-      name: 'Bodas',
-      photo: fotoUnsplash('photo-1764380746142-b35392fe7428', 'Pastel blanco de tres pisos con guirnaldas de betún y cerezas', '50% 60%'),
-    },
-    {
       id: 'mesas-de-postres',
       name: 'Mesas de postres',
       photo: fotoUnsplash('photo-1774660811156-af780020091c', 'Mesa de postres con bombones, flores blancas y pastel'),
     },
     {
-      id: 'pasteles-personalizados',
-      name: 'Pasteles personalizados',
-      photo: fotoUnsplash('photo-1693059740560-21151639561f', 'Pastel rosa con relieves de betún y cerezas doradas', '50% 45%'),
+      id: 'catering',
+      name: 'Catering para eventos',
+      photo: fotoUnsplash('photo-1765946026563-4f9db06eb328', 'Mesa de postres al aire libre bajo un árbol'),
     },
   ],
+
+  // ─── 9. DISEÑADOR DE PASTELES ───────────────────────────────────────────
+  // El total se calcula solo:  precio del tamaño + lo que sume cada opción.
+  //
+  //   price: 450   suma 450 pesos
+  //   price: 0     está incluido, no cambia el total
+  //   price: null  "por confirmar" (mientras el tamaño esté en null, no hay total)
+  cakeDesigner: {
+    photo: fotoUnsplash('photo-1765150399819-ed5b9e13ff1b', 'Dos manos sostienen un pastel vintage de corazón con velas encendidas', '70% 45%'),
+
+    // Tamaños y precio base
+    sizes: [
+      { id: 'chico', name: 'Chico', servings: 10, price: null },
+      { id: 'mediano', name: 'Mediano', servings: 20, price: null },
+      { id: 'grande', name: 'Grande', servings: 30, price: null },
+    ],
+
+    // Sabor del pan
+    flavors: [
+      { id: 'vainilla', name: 'Vainilla', price: null },
+      { id: 'chocolate', name: 'Chocolate', price: null },
+      { id: 'red-velvet', name: 'Red Velvet', price: null },
+      { id: 'tres-leches', name: 'Tres Leches', price: null },
+      { id: 'zanahoria', name: 'Zanahoria', price: null },
+    ],
+
+    // Relleno
+    fillings: [
+      { id: 'fresa', name: 'Fresa', price: null },
+      { id: 'cajeta', name: 'Cajeta', price: null },
+      { id: 'nutella', name: 'Nutella', price: null },
+      { id: 'queso-crema', name: 'Queso crema', price: null },
+      { id: 'durazno', name: 'Durazno', price: null },
+    ],
+
+    // Cobertura o estilo. Al elegirla cambia la foto.
+    coatings: [
+      {
+        id: 'betun',
+        name: 'Betún de mantequilla',
+        price: null,
+        photo: fotoUnsplash('photo-1693059740560-21151639561f', 'Pastel rosa con relieves de betún y cerezas doradas', '50% 45%'),
+      },
+      {
+        id: 'fondant',
+        name: 'Fondant',
+        price: null,
+        photo: fotoUnsplash('photo-1776267889674-5d2d738c81e1', 'Pastel blanco liso de varios pisos con lirios'),
+      },
+      {
+        id: 'chantilly',
+        name: 'Chantilly',
+        price: null,
+        photo: fotoUnsplash('photo-1579356094148-9b74dab60f5b', 'Pastel cubierto de crema batida con fresas'),
+      },
+      {
+        id: 'drip-cake',
+        name: 'Drip cake',
+        price: null,
+        photo: fotoUnsplash('photo-1588195538326-c5b1e9f80a1b', 'Pastel claro con chocolate que escurre por los lados'),
+      },
+    ],
+
+    dedicationMaxLength: 60, // letras que caben en el pastel
+  },
 }

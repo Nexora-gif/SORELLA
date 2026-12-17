@@ -28,7 +28,8 @@ function publicFileProblem(url: string) {
 const duplicates = (ids: string[]) => ids.filter((id, index) => ids.indexOf(id) !== index)
 
 function findProblems() {
-  const { business, colors, seo, photos, gallery, categories, products, celebrationEvents } = config
+  const { business, colors, seo, photos, gallery, categories, products, celebrationEvents, cakeDesigner } =
+    config
   const problems: string[] = []
 
   if (!/^\d{10,15}$/.test(business.whatsapp.number)) {
@@ -45,6 +46,9 @@ function findProblems() {
     ...duplicates(products.map((product) => product.id)),
     ...duplicates(categoryIds),
     ...duplicates(celebrationEvents.map((event) => event.id)),
+    ...[cakeDesigner.sizes, cakeDesigner.flavors, cakeDesigner.fillings, cakeDesigner.coatings].flatMap(
+      (options) => duplicates(options.map((option) => option.id)),
+    ),
   ]) {
     problems.push(`El id "${id}" está repetido.`)
   }
@@ -57,10 +61,23 @@ function findProblems() {
     }
   }
 
+  const { sizes, flavors, fillings, coatings } = cakeDesigner
+  for (const { name, price } of sizes) {
+    if (price !== null && !(price > 0)) {
+      problems.push(`Tamaño "${name}": el precio base debe ser un número mayor a 0 o null.`)
+    }
+  }
+  for (const { name, price } of [...flavors, ...fillings, ...coatings]) {
+    if (price !== null && !(price >= 0)) {
+      problems.push(`Opción "${name}" del diseñador: usa un número, 0 si está incluida, o null.`)
+    }
+  }
+
   const urls = [
+    cakeDesigner.photo,
     ...Object.values(photos),
     ...gallery,
-    ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
+    ...[...categories, ...products, ...celebrationEvents, ...coatings].map(({ photo }) => photo),
   ].map(({ url }) => url)
   for (const url of new Set([...urls, seo.shareImage])) {
     if (url.startsWith('https://')) continue

@@ -7,8 +7,9 @@ import { Overlay } from '../components/Overlay'
 import { Photo } from '../components/Photo'
 import { Quantity } from '../components/Quantity'
 import { store, texts } from '../config/store'
-import { formatPrice } from '../lib/format'
+import type { CakeDesign } from '../lib/design'
 import { closedDaysHint, storeNow } from '../lib/hours'
+import { multiplyPrice, priceLabel } from '../lib/price'
 import { goTo } from '../lib/scroll'
 import { useForm } from '../lib/useForm'
 import { validateDate, validateName, validatePhone } from '../lib/validation'
@@ -47,7 +48,11 @@ const TITLES: Record<Step, string> = {
   sent: 'Casi listo',
 }
 
-export function CartDrawer() {
+interface Props {
+  onEditDesign: (id: string, design: CakeDesign) => void
+}
+
+export function CartDrawer({ onEditDesign }: Props) {
   const cart = useCart()
   const [step, setStep] = useState<Step>('cart')
   const [sentUrl, setSentUrl] = useState('')
@@ -121,33 +126,50 @@ export function CartDrawer() {
         <>
           <Body>
             <ul>
-              {cart.lines.map(({ product, quantity }) => (
-                <li key={product.id} className="flex gap-4 border-b border-espresso/15 py-5">
-                  <Photo
-                    photo={product.photo}
-                    sizes="88px"
-                    tag={false}
-                    className="h-28 w-22 shrink-0"
-                  />
+              {cart.lines.map(({ id, name, photo, quantity, unitPrice, details, design }) => (
+                <li key={id} className="flex gap-4 border-b border-espresso/15 py-5">
+                  <Photo photo={photo} sizes="88px" tag={false} className="h-28 w-22 shrink-0" />
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <h3 className="text-[1.375rem] leading-tight font-medium">{product.name}</h3>
+                    <h3 className="text-[1.375rem] leading-tight font-medium">{name}</h3>
                     <p className="text-sm text-espresso/80">
-                      {formatPrice(product.price === null ? null : product.price * quantity)}
+                      {priceLabel(multiplyPrice(unitPrice, quantity))}
                     </p>
+                    {details.length > 0 && (
+                      <dl className="mt-2 text-sm leading-relaxed">
+                        {details.map(({ label, value }) => (
+                          <div key={label}>
+                            <dt className="inline text-espresso/80">{label}: </dt>
+                            <dd className="inline break-words">{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    )}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
                       <Quantity
                         value={quantity}
-                        productName={product.name}
-                        onChange={(next) => cart.setQuantity(product.id, next)}
+                        productName={name}
+                        onChange={(next) => cart.setQuantity(id, next)}
                       />
-                      <button
-                        type="button"
-                        onClick={() => cart.remove(product.id)}
-                        aria-label={`Quitar ${product.name}`}
-                        className="min-h-11 px-1 text-sm"
-                      >
-                        <span className={linkClass}>Quitar</span>
-                      </button>
+                      <div className="flex gap-3">
+                        {design && (
+                          <button
+                            type="button"
+                            onClick={() => onEditDesign(id, design)}
+                            aria-label={`Editar ${name}`}
+                            className="min-h-11 px-1 text-sm"
+                          >
+                            <span className={linkClass}>Editar</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => cart.remove(id)}
+                          aria-label={`Quitar ${name}`}
+                          className="min-h-11 px-1 text-sm"
+                        >
+                          <span className={linkClass}>Quitar</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </li>

@@ -1,11 +1,11 @@
 import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
-import { ButtonLink } from '../components/Button'
+import { Button, ButtonLink } from '../components/Button'
 import { Photo, ReferenceTag } from '../components/Photo'
 import { photos, store, texts } from '../config/store'
 import { seda } from '../lib/motion'
 
-export function Hero() {
+export function Hero({ onDesign }: { onDesign: () => void }) {
   const section = useRef<HTMLElement>(null)
   const still = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end start'] })
@@ -67,9 +67,14 @@ export function Hero() {
             <ButtonLink href="#catalogo" variant="light" className="flex-1 whitespace-nowrap sm:flex-none">
               {texts.heroPrimaryButton}
             </ButtonLink>
-            <ButtonLink href="#celebraciones" variant="ghostLight" className="flex-1 whitespace-nowrap sm:flex-none">
+            <Button
+              variant="ghostLight"
+              className="flex-1 whitespace-nowrap sm:flex-none"
+              aria-haspopup="dialog"
+              onClick={onDesign}
+            >
               {texts.heroSecondaryButton}
-            </ButtonLink>
+            </Button>
           </div>
         </m.div>
       </m.div>

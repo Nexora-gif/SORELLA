@@ -7,13 +7,25 @@ import { config } from '../../config.js'
 export type * from './types'
 
 export const store = config.business
-export const { texts, seo, photos, gallery, categories, products, celebrationEvents } = config
+export const {
+  texts,
+  seo,
+  photos,
+  gallery,
+  categories,
+  products,
+  celebrationEvents,
+  cakeDesigner,
+} = config
 
 /** Mientras quede alguna foto de banco, el pie de página lo aclara. */
 export const hasReferencePhotos = [
   ...Object.values(photos),
   ...gallery,
-  ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
+  cakeDesigner.photo,
+  ...[...categories, ...products, ...celebrationEvents, ...cakeDesigner.coatings].map(
+    ({ photo }) => photo,
+  ),
 ].some(({ reference }) => reference)
 
 export const fullAddress = [

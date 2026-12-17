@@ -2,7 +2,7 @@ import { AnimatePresence, m } from 'framer-motion'
 import { Check, Plus, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../cart/cart'
-import { Button, ButtonLink } from '../components/Button'
+import { Button } from '../components/Button'
 import { Photo } from '../components/Photo'
 import { RevealHeading } from '../components/Reveal'
 import { categories, products, texts, type Product } from '../config/store'
@@ -25,9 +25,10 @@ interface Props {
   category: CategoryFilter
   onCategory: (category: CategoryFilter) => void
   onSelect: (product: Product) => void
+  onDesign: () => void
 }
 
-export function Catalog({ category, onCategory, onSelect }: Props) {
+export function Catalog({ category, onCategory, onSelect, onDesign }: Props) {
   const [query, setQuery] = useState('')
   const input = useRef<HTMLInputElement>(null)
 
@@ -126,9 +127,11 @@ export function Catalog({ category, onCategory, onSelect }: Props) {
             </AnimatePresence>
             {category === 'todos' && terms.length === 0 && (
               <li className="col-span-1">
-                <a
-                  href="#celebraciones"
-                  className="group flex aspect-[4/5] flex-col justify-between bg-rosa p-4 transition-colors duration-500 hover:bg-espresso hover:text-crema sm:p-6"
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={onDesign}
+                  className="flex aspect-[4/5] w-full text-left flex-col justify-between bg-rosa p-4 transition-colors duration-500 hover:bg-espresso hover:text-crema sm:p-6"
                 >
                   <span className="font-serif text-[clamp(1.5rem,2.6vw,2.5rem)] leading-[1.02] tracking-tight">
                     {texts.customTileTitle}
@@ -136,19 +139,19 @@ export function Catalog({ category, onCategory, onSelect }: Props) {
                   <span className="text-[0.9375rem] font-medium underline underline-offset-4">
                     {texts.customTileLink}
                   </span>
-                </a>
+                </button>
               </li>
             )}
           </ul>
         ) : (
           <div className="mt-16 max-w-xl">
             <p className="font-serif text-4xl leading-tight">No encontramos “{query.trim()}” en esta selección.</p>
-            <p className="mt-3">Prueba con otra palabra, o cuéntanos tu idea y la cotizamos contigo.</p>
+            <p className="mt-3">Prueba con otra palabra, o diseña un pastel a tu gusto.</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button onClick={reset}>Ver todo el catálogo</Button>
-              <ButtonLink href="#celebraciones" variant="outline">
-                Contar mi idea
-              </ButtonLink>
+              <Button variant="outline" aria-haspopup="dialog" onClick={onDesign}>
+                {texts.heroSecondaryButton}
+              </Button>
             </div>
           </div>
         )}

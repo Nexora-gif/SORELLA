@@ -1,66 +1,134 @@
 import { createContext, useContext } from 'react'
-import { products, store } from '../config/store'
+import { products, store, texts, type Photo } from '../config/store'
+import {
+  designDetails,
+  designPhoto,
+  designPrice,
+  parseDesign,
+  type CakeDesign,
+} from '../lib/design'
 import { normalize } from '../lib/format'
-import type { OrderLine } from '../lib/whatsapp'
+import { toPrice, type Price } from '../lib/price'
 
 export const MAX_QUANTITY = 99
+
 /** Propia de cada negocio, para no mezclar pedidos entre sitios del mismo dominio. */
 export const STORAGE_KEY = `${normalize(store.name).replace(/\W+/g, '-')}:pedido:v1`
 
-/** id de producto → cantidad */
-export type CartItems = Record<string, number>
+export interface CartState {
+  /** id de producto o de pastel diseñado → cantidad */
+  items: Record<string, number>
+  /** id de pastel diseñado → elecciones del cliente */
+  designs: Record<string, CakeDesign>
+}
+
+export interface OrderLine {
+  id: string
+  name: string
+  photo: Photo
+  unitPrice: Price
+  quantity: number
+  details: { label: string; value: string }[]
+  /** Solo en pasteles diseñados: permite volver a editarlos. */
+  design?: CakeDesign
+}
 
 export type CartAction =
   | { type: 'add'; id: string; quantity: number }
   | { type: 'set'; id: string; quantity: number }
+  | { type: 'saveDesign'; id: string; design: CakeDesign }
   | { type: 'remove'; id: string }
   | { type: 'clear' }
-  | { type: 'replace'; items: CartItems }
+  | { type: 'replace'; state: CartState }
+
+export const EMPTY_CART: CartState = { items: {}, designs: {} }
 
 const clamp = (quantity: number) => Math.min(MAX_QUANTITY, Math.max(1, Math.round(quantity)))
 
-export function cartReducer(items: CartItems, action: CartAction): CartItems {
+const without = <T,>(record: Record<string, T>, id: string) =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => key !== id))
+
+export function cartReducer(state: CartState, action: CartAction): CartState {
+  const { items, designs } = state
   switch (action.type) {
     case 'add':
-      return { ...items, [action.id]: clamp((items[action.id] ?? 0) + action.quantity) }
+      return {
+        items: { ...items, [action.id]: clamp((items[action.id] ?? 0) + action.quantity) },
+        designs,
+      }
     case 'set':
-      return { ...items, [action.id]: clamp(action.quantity) }
-    case 'remove': {
-      const next = { ...items }
-      delete next[action.id]
-      return next
-    }
+      return { items: { ...items, [action.id]: clamp(action.quantity) }, designs }
+    case 'saveDesign':
+      return {
+        items: { ...items, [action.id]: items[action.id] ?? 1 },
+        designs: { ...designs, [action.id]: action.design },
+      }
+    case 'remove':
+      return { items: without(items, action.id), designs: without(designs, action.id) }
     case 'clear':
-      return {}
+      return EMPTY_CART
     case 'replace':
-      return action.items
+      return action.state
   }
 }
 
+const isRecord = (data: unknown): data is Record<string, unknown> =>
+  typeof data === 'object' && data !== null && !Array.isArray(data)
+
 /** Lee el pedido guardado y descarta datos dañados o productos que ya no existen. */
-export function parseCart(raw: string | null): CartItems {
-  if (!raw) return {}
+export function parseCart(raw: string | null): CartState {
+  if (!raw) return EMPTY_CART
   try {
     const data: unknown = JSON.parse(raw)
-    if (typeof data !== 'object' || data === null) return {}
+    if (!isRecord(data)) return EMPTY_CART
+    // Los pedidos guardados antes del diseñador de pasteles eran solo { id: cantidad }.
+    const savedItems = isRecord(data.items) ? data.items : data
+    const savedDesigns = isRecord(data.designs) ? data.designs : {}
+
     const known = new Set(products.map((product) => product.id))
-    return Object.fromEntries(
-      Object.entries(data)
-        .filter(
-          (entry): entry is [string, number] =>
-            known.has(entry[0]) && Number.isFinite(entry[1]) && entry[1] >= 1,
-        )
-        .map(([id, quantity]) => [id, clamp(quantity)]),
-    )
+    const state: CartState = { items: {}, designs: {} }
+    for (const [id, quantity] of Object.entries(savedItems)) {
+      if (typeof quantity !== 'number' || !(quantity >= 1)) continue
+      const design = parseDesign(savedDesigns[id])
+      if (!design && !known.has(id)) continue
+      state.items[id] = clamp(quantity)
+      if (design) state.designs[id] = design
+    }
+    return state
   } catch {
-    return {}
+    return EMPTY_CART
   }
+}
+
+export function cartLines({ items, designs }: CartState): OrderLine[] {
+  return Object.entries(items).flatMap(([id, quantity]): OrderLine[] => {
+    const design = designs[id]
+    if (design) {
+      return [
+        {
+          id,
+          name: texts.designerProductName,
+          photo: designPhoto(design),
+          unitPrice: designPrice(design),
+          quantity,
+          details: designDetails(design),
+          design,
+        },
+      ]
+    }
+    const product = products.find((candidate) => candidate.id === id)
+    if (!product) return []
+    const { name, photo, price } = product
+    return [{ id, name, photo, unitPrice: toPrice(price), quantity, details: [] }]
+  })
 }
 
 export interface CartContextValue {
   lines: OrderLine[]
   count: number
   add: (id: string, quantity?: number) => void
+  /** Guarda un pastel nuevo, o reemplaza el que se está editando. */
+  saveDesign: (design: CakeDesign, id?: string | null) => void
   setQuantity: (id: string, quantity: number) => void
   remove: (id: string) => void
   clear: () => void

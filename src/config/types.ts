@@ -32,6 +32,22 @@ export interface CelebrationEvent {
   photo: Photo
 }
 
+export interface CakeOption {
+  id: string
+  name: string
+  /** Pesos que suma al total: 0 = sin costo extra, null = por confirmar. */
+  price: number | null
+}
+
+export interface CakeSize extends CakeOption {
+  /** Para cuántas personas alcanza. */
+  servings: number
+}
+
+export interface CakeCoating extends CakeOption {
+  photo: Photo
+}
+
 export interface OpeningHours {
   label: string
   /** Días de la semana: 0 = domingo … 6 = sábado. */
@@ -87,9 +103,13 @@ export interface SiteConfig {
     searchPlaceholder: string
     customTileTitle: string
     customTileLink: string
+    designerTitle: string
+    designerText: string
+    designerProductName: string
     celebrationTitle: string
     celebrationText: string
     celebrationQuestion: string
+    celebrationSmallCake: string
     styleHint: string
     detailsHint: string
     houseTitle: string
@@ -105,4 +125,13 @@ export interface SiteConfig {
   categories: Category[]
   products: Product[]
   celebrationEvents: CelebrationEvent[]
+  cakeDesigner: {
+    /** Foto inicial, antes de elegir cobertura. */
+    photo: Photo
+    sizes: CakeSize[]
+    flavors: CakeOption[]
+    fillings: CakeOption[]
+    coatings: CakeCoating[]
+    dedicationMaxLength: number
+  }
 }

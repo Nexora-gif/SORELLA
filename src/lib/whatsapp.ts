@@ -1,11 +1,8 @@
-import { store, type Product } from '../config/store'
-import { formatDate, formatPrice } from './format'
+import type { OrderLine } from '../cart/cart'
+import { store } from '../config/store'
+import { formatDate } from './format'
+import { multiplyPrice, priceLabel, sumPrices } from './price'
 import { nationalPhone } from './validation'
-
-export interface OrderLine {
-  product: Product
-  quantity: number
-}
 
 export interface OrderForm {
   method: 'pickup' | 'delivery'
@@ -33,21 +30,11 @@ export const METHOD_LABEL: Record<OrderForm['method'], string> = {
 export const whatsappUrl = (message: string) =>
   `https://wa.me/${store.whatsapp.number}?text=${encodeURIComponent(message)}`
 
-/** Suma solo lo que ya tiene precio e indica si falta algo por cotizar. */
-export function orderTotal(lines: OrderLine[]) {
-  const priced = lines.filter((line) => line.product.price !== null)
-  return {
-    subtotal: priced.reduce((sum, line) => sum + (line.product.price ?? 0) * line.quantity, 0),
-    hasPriced: priced.length > 0,
-    hasPending: priced.length < lines.length,
-  }
-}
-
-export function totalLabel(lines: OrderLine[]) {
-  const { subtotal, hasPriced, hasPending } = orderTotal(lines)
-  if (!hasPriced) return 'Por confirmar'
-  return hasPending ? `${formatPrice(subtotal)} + productos por confirmar` : formatPrice(subtotal)
-}
+export const totalLabel = (lines: OrderLine[]) =>
+  priceLabel(
+    sumPrices(lines.map(({ unitPrice, quantity }) => multiplyPrice(unitPrice, quantity))),
+    'Por confirmar',
+  )
 
 const field = (label: string, value: string) => (value.trim() ? `*${label}:* ${value.trim()}` : null)
 
@@ -58,11 +45,10 @@ export function orderMessage(lines: OrderLine[], form: OrderForm) {
     `Hola ${store.name}, quiero hacer un pedido.`,
     '',
     '*Mi pedido*',
-    ...lines.map(({ product, quantity }) => {
-      const price =
-        product.price === null ? formatPrice(null) : formatPrice(product.price * quantity)
-      return `• ${quantity} x ${product.name} (${price})`
-    }),
+    ...lines.flatMap(({ name, quantity, unitPrice, details }) => [
+      `• ${quantity} x ${name} (${priceLabel(multiplyPrice(unitPrice, quantity))})`,
+      ...details.map(({ label, value }) => `   ${label}: ${value}`),
+    ]),
     `*Total:* ${totalLabel(lines)}`,
     '',
     '*Mis datos*',
