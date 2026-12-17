@@ -5,26 +5,36 @@ import { Button } from '../components/Button'
 import { Overlay } from '../components/Overlay'
 import { Photo } from '../components/Photo'
 import { Quantity } from '../components/Quantity'
+import { VariantPicker } from '../components/VariantPicker'
 import { categories, texts, type Product } from '../config/store'
-import { formatPrice } from '../lib/format'
+import { itemId, variantsOf } from '../lib/products'
 
-export function ProductDialog({ product, onClose }: { product: Product | null; onClose: () => void }) {
+export interface Selection {
+  product: Product
+  /** Versión que ya estaba elegida en el catálogo. */
+  variantId: string
+}
+
+export function ProductDialog({ selection, onClose }: { selection: Selection | null; onClose: () => void }) {
   return (
     <Overlay
-      open={product !== null}
+      open={selection !== null}
       onClose={onClose}
-      label={product?.name ?? 'Producto'}
+      label={selection?.product.name ?? 'Producto'}
       hidden={{ y: 48, opacity: 0 }}
       className="absolute inset-x-0 bottom-0 max-h-[94dvh] overflow-y-auto overscroll-contain bg-crema md:inset-0 md:m-auto md:h-fit md:max-h-[90dvh] md:w-[min(64rem,92vw)]"
     >
-      {product && <Detail product={product} onClose={onClose} />}
+      {selection && <Detail {...selection} onClose={onClose} />}
     </Overlay>
   )
 }
 
-function Detail({ product, onClose }: { product: Product; onClose: () => void }) {
+function Detail({ product, variantId: initial, onClose }: Selection & { onClose: () => void }) {
   const { add, open } = useCart()
   const [quantity, setQuantity] = useState(1)
+  const [variantId, setVariantId] = useState(initial)
+  const variants = variantsOf(product)
+  const variant = variants.find(({ id }) => id === variantId) ?? variants[0]
   const category = categories.find(({ id }) => id === product.category)
 
   return (
@@ -48,14 +58,14 @@ function Detail({ product, onClose }: { product: Product; onClose: () => void })
           <p className="text-sm text-espresso/80">{category?.name}</p>
           <h2 className="mt-2 text-[clamp(2.25rem,4vw,3.5rem)] leading-[0.98] tracking-tight">{product.name}</h2>
           <p className="mt-4 text-lg leading-relaxed">{product.description}</p>
-          <p className="mt-6 font-medium">{formatPrice(product.price)}</p>
+          <VariantPicker product={product} value={variant.id} onChange={setVariantId} className="mt-6 max-w-sm" />
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Quantity value={quantity} onChange={setQuantity} productName={product.name} />
             <Button
               className="flex-1 whitespace-nowrap"
               onClick={() => {
-                add(product.id, quantity)
+                add(itemId(product, variant), quantity)
                 onClose()
                 open()
               }}

@@ -5,9 +5,11 @@ import { useCart } from '../cart/cart'
 import { Button } from '../components/Button'
 import { Photo } from '../components/Photo'
 import { RevealHeading } from '../components/Reveal'
+import { VariantPicker } from '../components/VariantPicker'
 import { categories, products, texts, type Product } from '../config/store'
-import { formatPrice, normalize, plural } from '../lib/format'
+import { normalize, plural } from '../lib/format'
 import { seda } from '../lib/motion'
+import { itemId, itemName, variantsOf } from '../lib/products'
 
 /** id de una categoría, o 'todos'. */
 export type CategoryFilter = string
@@ -17,14 +19,18 @@ const FILTERS: { id: CategoryFilter; name: string }[] = [{ id: 'todos', name: 'T
 const searchable = new Map(
   products.map((product) => {
     const category = categories.find(({ id }) => id === product.category)
-    return [product.id, normalize(`${product.name} ${product.description} ${category?.name ?? ''}`)]
+    const variants = variantsOf(product).map(({ name }) => name)
+    return [
+      product.id,
+      normalize([product.name, product.description, category?.name, ...variants].join(' ')),
+    ]
   }),
 )
 
 interface Props {
   category: CategoryFilter
   onCategory: (category: CategoryFilter) => void
-  onSelect: (product: Product) => void
+  onSelect: (product: Product, variantId: string) => void
   onDesign: () => void
 }
 
@@ -38,6 +44,10 @@ export function Catalog({ category, onCategory, onSelect, onDesign }: Props) {
       (category === 'todos' || product.category === category) &&
       terms.every((term) => searchable.get(product.id)?.includes(term)),
   )
+
+  const groups = categories
+    .map(({ id, name }) => ({ id, name, items: results.filter((product) => product.category === id) }))
+    .filter(({ items }) => items.length > 0)
 
   const reset = () => {
     setQuery('')
@@ -111,38 +121,50 @@ export function Catalog({ category, onCategory, onSelect, onDesign }: Props) {
         </p>
 
         {results.length > 0 ? (
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:mt-12 lg:gap-y-14 xl:grid-cols-4">
-            <AnimatePresence mode="popLayout" initial={false}>
-              {results.map((product) => (
-                <m.li
-                  key={product.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                  transition={{ duration: 0.6, ease: seda }}
+          <>
+            {groups.map(({ id, name, items }) => (
+              <div key={id} className="mt-12 lg:mt-16">
+                {/* Con una sola categoría elegida, el filtro ya dice cuál es. */}
+                <h3
+                  className={
+                    category === 'todos'
+                      ? 'mb-7 border-b border-espresso/25 pb-3 text-[clamp(2rem,3vw,2.75rem)] leading-none tracking-tight'
+                      : 'sr-only'
+                  }
                 >
-                  <ProductCard product={product} onSelect={() => onSelect(product)} />
-                </m.li>
-              ))}
-            </AnimatePresence>
-            {category === 'todos' && terms.length === 0 && (
-              <li className="col-span-1">
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  onClick={onDesign}
-                  className="flex aspect-[4/5] w-full text-left flex-col justify-between bg-rosa p-4 transition-colors duration-500 hover:bg-espresso hover:text-crema sm:p-6"
-                >
-                  <span className="font-serif text-[clamp(1.5rem,2.6vw,2.5rem)] leading-[1.02] tracking-tight">
-                    {texts.customTileTitle}
-                  </span>
-                  <span className="text-[0.9375rem] font-medium underline underline-offset-4">
-                    {texts.customTileLink}
-                  </span>
-                </button>
-              </li>
+                  {name}
+                </h3>
+                <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:gap-y-14 xl:grid-cols-4">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {items.map((product) => (
+                      <m.li
+                        key={product.id}
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                        transition={{ duration: 0.6, ease: seda }}
+                      >
+                        <ProductCard product={product} onSelect={(variantId) => onSelect(product, variantId)} />
+                      </m.li>
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              </div>
+            ))}
+            {terms.length === 0 && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={onDesign}
+                className="mt-14 flex w-full flex-wrap items-end justify-between gap-x-10 gap-y-6 bg-rosa p-6 text-left transition-colors duration-500 hover:bg-espresso hover:text-crema sm:p-10 lg:mt-20"
+              >
+                <span className="max-w-[16ch] font-serif text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-tight">
+                  {texts.customTileTitle}
+                </span>
+                <span className="font-medium underline underline-offset-4">{texts.customTileLink}</span>
+              </button>
             )}
-          </ul>
+          </>
         ) : (
           <div className="mt-16 max-w-xl">
             <p className="font-serif text-4xl leading-tight">No encontramos “{query.trim()}” en esta selección.</p>
@@ -160,9 +182,13 @@ export function Catalog({ category, onCategory, onSelect, onDesign }: Props) {
   )
 }
 
-function ProductCard({ product, onSelect }: { product: Product; onSelect: () => void }) {
+function ProductCard({ product, onSelect }: { product: Product; onSelect: (variantId: string) => void }) {
   const { add } = useCart()
   const [added, setAdded] = useState(false)
+  const variants = variantsOf(product)
+  const [variantId, setVariantId] = useState(variants[0].id)
+  const variant = variants.find(({ id }) => id === variantId) ?? variants[0]
+  const name = itemName(product, variant)
 
   useEffect(() => {
     if (!added) return
@@ -178,21 +204,26 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: () => 
         className="aspect-[4/5]"
         imgClassName="transition-transform duration-[1400ms] ease-seda group-hover:scale-[1.04]"
       />
-      <h3 className="mt-4 text-[clamp(1.375rem,1.9vw,1.75rem)] leading-[1.1] font-medium tracking-tight">
+      <h4 className="mt-4 font-serif text-[clamp(1.375rem,1.9vw,1.75rem)] leading-[1.1] font-medium tracking-tight">
         {/* El enlace cubre toda la tarjeta; el botón de agregar queda por encima. */}
-        <button type="button" onClick={onSelect} aria-haspopup="dialog" className="text-left after:absolute after:inset-0">
+        <button type="button" onClick={() => onSelect(variant.id)} aria-haspopup="dialog" className="text-left after:absolute after:inset-0">
           {product.name}
         </button>
-      </h3>
-      <p className="mt-1.5 text-sm text-espresso/80">{formatPrice(product.price)}</p>
-      <div className="mt-auto pt-4">
+      </h4>
+      <div className="mt-auto pt-3">
+        <VariantPicker
+          product={product}
+          value={variant.id}
+          onChange={setVariantId}
+          className={variants.length > 1 ? 'relative z-10 mb-2.5' : 'mb-3'}
+        />
         <button
           type="button"
           onClick={() => {
-            add(product.id)
+            add(itemId(product, variant))
             setAdded(true)
           }}
-          aria-label={`Agregar ${product.name} al pedido`}
+          aria-label={`Agregar ${name} al pedido`}
           className={`relative z-10 flex min-h-11 w-full items-center justify-center gap-2 border px-2 text-sm font-medium transition-colors duration-300 ${
             added ? 'border-rosa bg-rosa' : 'border-espresso/55 hover:border-espresso hover:bg-espresso hover:text-crema'
           }`}
@@ -201,7 +232,7 @@ function ProductCard({ product, onSelect }: { product: Product; onSelect: () => 
           {added ? 'Agregado' : 'Agregar al pedido'}
         </button>
         <span role="status" className="sr-only">
-          {added ? `${product.name} agregado al pedido` : ''}
+          {added ? `${name} agregado al pedido` : ''}
         </span>
       </div>
     </article>

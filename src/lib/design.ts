@@ -64,6 +64,19 @@ const findOption = (key: ChoiceKey, design: CakeDesign): CakeOption | undefined 
 
 export const findTheme = (design: CakeDesign) => find(cakeDesigner.themes, design.theme)
 
+/** Opciones de pisos que admite el tamaño elegido. */
+export const tiersFor = (design: CakeDesign) => {
+  const max = find(cakeDesigner.sizes, design.size)?.maxTiers ?? Infinity
+  return cakeDesigner.tiers.filter(({ count }) => count <= max)
+}
+
+/** Si el tamaño no admite los pisos elegidos, baja al máximo que sí admite. */
+export function fitTiers(design: CakeDesign): CakeDesign {
+  const allowed = tiersFor(design)
+  if (find(allowed, design.tiers)) return design
+  return { ...design, tiers: allowed[allowed.length - 1].id }
+}
+
 export const missingChoices = (design: CakeDesign) =>
   CHOICES.filter((key) => !findOption(key, design))
 
@@ -146,5 +159,5 @@ export function parseDesign(data: unknown): CakeDesign | null {
   design.notes = design.notes.slice(0, NOTES_MAX)
   if (!design.inspiration.startsWith('data:image/')) design.inspiration = ''
   if (!findTheme(design)) design.theme = ''
-  return missingChoices(design).length === 0 ? design : null
+  return missingChoices(design).length === 0 ? fitTiers(design) : null
 }

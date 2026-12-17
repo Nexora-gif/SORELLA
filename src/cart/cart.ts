@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { products, store, texts, type Photo } from '../config/store'
+import { store, texts, type Photo } from '../config/store'
 import {
   designDetails,
   designPrice,
@@ -8,6 +8,7 @@ import {
 } from '../lib/design'
 import { normalize } from '../lib/format'
 import { toPrice, type Price } from '../lib/price'
+import { findItem, itemName } from '../lib/products'
 
 export const MAX_QUANTITY = 99
 
@@ -15,7 +16,7 @@ export const MAX_QUANTITY = 99
 export const STORAGE_KEY = `${normalize(store.name).replace(/\W+/g, '-')}:pedido:v1`
 
 export interface CartState {
-  /** id de producto o de pastel diseñado → cantidad */
+  /** id de producto (con su versión, "latte:frio") o de pastel diseñado → cantidad */
   items: Record<string, number>
   /** id de pastel diseñado → elecciones del cliente */
   designs: Record<string, CakeDesign>
@@ -85,12 +86,11 @@ export function parseCart(raw: string | null): CartState {
     const savedItems = isRecord(data.items) ? data.items : data
     const savedDesigns = isRecord(data.designs) ? data.designs : {}
 
-    const known = new Set(products.map((product) => product.id))
     const state: CartState = { items: {}, designs: {} }
     for (const [id, quantity] of Object.entries(savedItems)) {
       if (typeof quantity !== 'number' || !(quantity >= 1)) continue
       const design = parseDesign(savedDesigns[id])
-      if (!design && !known.has(id)) continue
+      if (!design && !findItem(id)) continue
       state.items[id] = clamp(quantity)
       if (design) state.designs[id] = design
     }
@@ -115,10 +115,19 @@ export function cartLines({ items, designs }: CartState): OrderLine[] {
         },
       ]
     }
-    const product = products.find((candidate) => candidate.id === id)
-    if (!product) return []
-    const { name, photo, price } = product
-    return [{ id, name, photo, unitPrice: toPrice(price), quantity, details: [] }]
+    const item = findItem(id)
+    if (!item) return []
+    const { product, variant } = item
+    return [
+      {
+        id,
+        name: itemName(product, variant),
+        photo: product.photo,
+        unitPrice: toPrice(variant.price),
+        quantity,
+        details: [],
+      },
+    ]
   })
 }
 

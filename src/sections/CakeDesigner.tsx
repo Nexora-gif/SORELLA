@@ -12,6 +12,7 @@ import {
 import { useCart } from '../cart/cart'
 import { Button, linkClass } from '../components/Button'
 import { CakePreview } from '../components/CakePreview'
+import { Choice } from '../components/Choice'
 import { TextArea, TextField } from '../components/Field'
 import { Overlay } from '../components/Overlay'
 import { cakeDesigner, store, texts, type CakeOption } from '../config/store'
@@ -22,6 +23,7 @@ import {
   designPrice,
   missingChoices,
   NOTES_MAX,
+  tiersFor,
   type CakeDesign,
   type ChoiceKey,
 } from '../lib/design'
@@ -112,6 +114,8 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
   })
   const error = (key: ChoiceKey) => (missing.includes(key) ? MISSING[key] : undefined)
   const look = designLook(design)
+  const availableTiers = tiersFor(design)
+  const sizeName = sizes.find(({ id }) => id === design.size)?.name.toLowerCase()
   const color = colors.find(({ id }) => id === design.color)
 
   return (
@@ -202,7 +206,7 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
         <Group title="Tamaño">
           <div className="grid grid-cols-3 gap-2.5">
             {sizes.map((size) => (
-              <Choice
+              <Option
                 key={size.id}
                 {...group('size')}
                 id={size.id}
@@ -220,15 +224,21 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
                     </span>
                   )}
                 </span>
-              </Choice>
+              </Option>
             ))}
           </div>
         </Group>
 
-        <Group title="Pisos">
+        <Group
+          title="Pisos"
+          note={
+            availableTiers.length < tiers.length &&
+            `El tamaño ${sizeName} admite hasta ${availableTiers[availableTiers.length - 1].name}.`
+          }
+        >
           <div className="grid grid-cols-3 gap-2.5">
-            {tiers.map((option) => (
-              <Choice
+            {availableTiers.map((option) => (
+              <Option
                 key={option.id}
                 {...group('tiers')}
                 id={option.id}
@@ -236,7 +246,7 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
               >
                 {option.name}
                 <Extra price={option.price} />
-              </Choice>
+              </Option>
             ))}
           </div>
         </Group>
@@ -276,7 +286,7 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
         <Group title="Decoración">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {decorations.map((decoration) => (
-              <Choice
+              <Option
                 key={decoration.id}
                 {...group('decoration')}
                 id={decoration.id}
@@ -289,7 +299,7 @@ function Designer({ editingId, design, onChange, onClose, onSaved }: Omit<Props,
                   {decoration.name}
                   <Extra price={decoration.price} />
                 </span>
-              </Choice>
+              </Option>
             ))}
           </div>
         </Group>
@@ -494,35 +504,20 @@ interface ChoiceGroup {
   onChange: (id: string) => void
 }
 
-function Choice({
+/** Opción del diseñador; `Choice` pone el estilo y el control accesible. */
+const Option = ({
   id,
-  name,
   value,
   onChange,
-  className,
-  children,
-}: ChoiceGroup & { id: string; className: string; children: ReactNode }) {
-  return (
-    <label
-      className={`relative border border-espresso/55 transition-colors duration-300 hover:border-espresso has-checked:border-espresso has-checked:bg-espresso has-checked:text-crema has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-espresso ${className}`}
-    >
-      <input
-        type="radio"
-        name={name}
-        value={id}
-        checked={value === id}
-        onChange={() => onChange(id)}
-        className="sr-only"
-      />
-      {children}
-    </label>
-  )
-}
+  ...props
+}: ChoiceGroup & { id: string; className: string; children: ReactNode }) => (
+  <Choice {...props} value={id} checked={value === id} onChange={() => onChange(id)} />
+)
 
 const Chips = ({ options, ...group }: ChoiceGroup & { options: CakeOption[] }) => (
   <div className="flex flex-wrap gap-2.5">
     {options.map((option) => (
-      <Choice
+      <Option
         key={option.id}
         {...group}
         id={option.id}
@@ -530,7 +525,7 @@ const Chips = ({ options, ...group }: ChoiceGroup & { options: CakeOption[] }) =
       >
         {option.name}
         <Extra price={option.price} />
-      </Choice>
+      </Option>
     ))}
   </div>
 )

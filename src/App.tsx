@@ -2,8 +2,7 @@ import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion'
 import { useState } from 'react'
 import { useCart } from './cart/cart'
 import { CartProvider } from './cart/CartProvider'
-import type { Product } from './config/store'
-import { EMPTY_DESIGN, type CakeDesign } from './lib/design'
+import { EMPTY_DESIGN, fitTiers, type CakeDesign } from './lib/design'
 import { goTo } from './lib/scroll'
 import { structuredData } from './lib/structuredData'
 import { CakeDesigner } from './sections/CakeDesigner'
@@ -15,7 +14,7 @@ import { Footer } from './sections/Footer'
 import { Header } from './sections/Header'
 import { Hero } from './sections/Hero'
 import { House } from './sections/House'
-import { ProductDialog } from './sections/ProductDialog'
+import { ProductDialog, type Selection } from './sections/ProductDialog'
 import { Universe } from './sections/Universe'
 
 export default function App() {
@@ -41,7 +40,7 @@ interface DesignerState {
 function Site() {
   const cart = useCart()
   const [category, setCategory] = useState<CategoryFilter>('todos')
-  const [product, setProduct] = useState<Product | null>(null)
+  const [selection, setSelection] = useState<Selection | null>(null)
   const [designer, setDesigner] = useState<DesignerState>({
     open: false,
     editingId: null,
@@ -76,7 +75,7 @@ function Site() {
         <Catalog
           category={category}
           onCategory={setCategory}
-          onSelect={setProduct}
+          onSelect={(product, variantId) => setSelection({ product, variantId })}
           onDesign={startDesign}
         />
         <Celebration onDesign={startDesign} />
@@ -85,11 +84,11 @@ function Site() {
       </main>
       <Footer />
 
-      <ProductDialog product={product} onClose={() => setProduct(null)} />
+      <ProductDialog selection={selection} onClose={() => setSelection(null)} />
       <CakeDesigner
         {...designer}
         onChange={(patch) =>
-          setDesigner((current) => ({ ...current, design: { ...current.design, ...patch } }))
+          setDesigner((current) => ({ ...current, design: fitTiers({ ...current.design, ...patch }) }))
         }
         onClose={() => setDesigner((current) => ({ ...current, open: false }))}
         onSaved={() => {

@@ -1,5 +1,5 @@
 import type { OrderLine } from '../cart/cart'
-import { cakeDesigner, store } from '../config/store'
+import { cakeDesigner, celebrationEvents, celebrationNeeds, store, tasting } from '../config/store'
 import { formatDate } from './format'
 import { multiplyPrice, priceLabel, sumPrices } from './price'
 import { nationalPhone } from './validation'
@@ -13,12 +13,22 @@ export interface OrderForm {
   notes: string
 }
 
-export interface CelebrationForm {
-  name: string
-  phone: string
+export interface QuoteForm {
+  event: string
+  needs: string[]
   date: string
   guests: string
-  style: string
+  name: string
+  phone: string
+  details: string
+}
+
+export interface TastingRequest {
+  date: string
+  slot: string
+  mode: string
+  name: string
+  phone: string
   details: string
 }
 
@@ -77,16 +87,38 @@ export function orderMessage(lines: OrderLine[], form: OrderForm) {
   ])
 }
 
-export function celebrationMessage(eventName: string, form: CelebrationForm) {
+const nameOf = (options: { id: string; name: string }[], id: string) =>
+  options.find((option) => option.id === id)?.name ?? ''
+
+export function quoteMessage(form: QuoteForm) {
   return compose([
-    `Hola ${store.name}, quiero cotizar algo especial.`,
+    `Hola ${store.name}, quiero cotizar un pedido para evento.`,
     '',
-    field('Celebración', eventName),
-    field('Nombre', form.name),
-    field('WhatsApp', nationalPhone(form.phone)),
+    field('Tipo de evento', nameOf(celebrationEvents, form.event)),
     field('Fecha', formatDate(form.date)),
     field('Invitados', form.guests),
-    field('Estilo', form.style),
+    '',
+    '*Necesito*',
+    ...celebrationNeeds.filter(({ id }) => form.needs.includes(id)).map(({ name }) => `• ${name}`),
+    '',
+    field('Nombre', form.name),
+    field('WhatsApp', nationalPhone(form.phone)),
     field('Detalles', form.details),
+  ])
+}
+
+export function tastingMessage(form: TastingRequest) {
+  return compose([
+    `Hola ${store.name}, quiero agendar una cita de degustación.`,
+    '',
+    field('Fecha preferida', formatDate(form.date)),
+    field('Horario', nameOf(tasting.slots, form.slot)),
+    field('Modalidad', nameOf(tasting.modes, form.mode)),
+    '',
+    field('Nombre', form.name),
+    field('WhatsApp', nationalPhone(form.phone)),
+    field('Me gustaría probar o platicar', form.details),
+    '',
+    '¿Tienen disponible ese horario?',
   ])
 }

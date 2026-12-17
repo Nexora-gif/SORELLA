@@ -15,6 +15,8 @@ export const {
   categories,
   products,
   celebrationEvents,
+  celebrationNeeds,
+  tasting,
   cakeDesigner,
 } = config
 
@@ -22,6 +24,7 @@ export const {
 export const hasReferencePhotos = [
   ...Object.values(photos),
   ...gallery,
+  tasting.photo,
   ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
 ].some(({ reference }) => reference)
 

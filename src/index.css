@@ -53,7 +53,7 @@
   }
 
   button:not(:disabled),
-  label:has(input[type='radio'], input[type='file']) {
+  label:has(input:is([type='radio'], [type='checkbox'], [type='file'])) {
     cursor: pointer;
   }
 

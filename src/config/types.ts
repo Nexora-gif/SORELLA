@@ -15,6 +15,12 @@ export interface Category {
   photo: Photo
 }
 
+export interface ProductVariant {
+  id: string
+  name: string
+  price: number | null
+}
+
 export interface Product {
   id: string
   name: string
@@ -22,7 +28,9 @@ export interface Product {
   category: string
   description: string
   /** Precio en la moneda del negocio, o null si aún no está definido. */
-  price: number | null
+  price?: number | null
+  /** En lugar de price, cuando hay versiones con precio propio: Caliente / Frío. */
+  variants?: ProductVariant[]
   photo: Photo
 }
 
@@ -30,6 +38,13 @@ export interface CelebrationEvent {
   id: string
   name: string
   photo: Photo
+}
+
+export interface TastingSlot {
+  id: string
+  name: string
+  /** Hora en que termina, "12:00": después ya no se ofrece para el mismo día. */
+  until: string
 }
 
 export interface CakeOption {
@@ -42,6 +57,8 @@ export interface CakeOption {
 export interface CakeSize extends CakeOption {
   /** Para cuántas personas alcanza. */
   servings: number
+  /** Máximo de pisos que admite este tamaño. */
+  maxTiers: number
 }
 
 export interface CakeTiers extends CakeOption {
@@ -132,10 +149,13 @@ export interface SiteConfig {
     designerProductName: string
     celebrationTitle: string
     celebrationText: string
-    celebrationQuestion: string
     celebrationSmallCake: string
-    styleHint: string
+    quoteTab: string
+    quoteTabText: string
+    tastingTab: string
+    tastingTabText: string
     detailsHint: string
+    tastingHint: string
     houseTitle: string
     houseText: string
     galleryTitle: string
@@ -149,6 +169,12 @@ export interface SiteConfig {
   categories: Category[]
   products: Product[]
   celebrationEvents: CelebrationEvent[]
+  celebrationNeeds: { id: string; name: string }[]
+  tasting: {
+    photo: Photo
+    slots: TastingSlot[]
+    modes: { id: string; name: string }[]
+  }
   cakeDesigner: {
     /** true = la página y WhatsApp aclaran que los precios son de ejemplo. */
     examplePrices: boolean

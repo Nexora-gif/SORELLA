@@ -16,7 +16,7 @@ npm run fotos          # comprueba que las fotos alojadas en internet respondan
 1. Edita **`config.js`**: nombre, eslogan, WhatsApp, redes, colores, textos, categorías, productos, opciones y precios del diseñador de pasteles, y datos para Google.
 2. Reemplaza **`public/vista-previa.jpg`** (1200 × 630 px, menos de 300 KB). Es la imagen que sale al compartir el enlace.
 3. Guarda las fotos propias en **`public/fotos/`** y úsalas en `config.js` con `fotoPropia('archivo.jpg', 'Descripción')`.
-4. En el diseñador de pasteles (sección 9 de `config.js`) pon los precios reales y cambia `examplePrices` a `false`. Mientras sea `true`, la página y el mensaje de WhatsApp aclaran que los precios son de ejemplo.
+4. Pon precios reales en el catálogo (sección 7) y en el diseñador de pasteles (sección 9). Si vas a mostrar el diseñador con montos de prueba, `examplePrices: true` lo aclara en la página y en WhatsApp.
 5. Ejecuta `npm run build`. Si falta una foto, se repite un id o un color está mal escrito, el build se detiene y dice qué corregir.
 
 ## Publicar

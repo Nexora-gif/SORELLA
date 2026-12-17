@@ -40,6 +40,27 @@ const fotoUnsplash = (id, descripcion, enfoque) => ({
   focus: enfoque,
 })
 
+/**
+ * Foto libre guardada en  public/fotos  que no es del negocio: lleva la etiqueta
+ * "Foto de referencia".
+ *
+ * @param {string} archivo
+ * @param {string} descripcion
+ * @param {string} [enfoque]
+ */
+const fotoDeReferencia = (archivo, descripcion, enfoque) => ({
+  ...fotoPropia(archivo, descripcion, enfoque),
+  reference: true,
+})
+
+// Precios de las bebidas. Con dos precios, el cliente elige Caliente o Frío.
+/** @param {number} precio */
+const soloCaliente = (precio) => [{ id: 'caliente', name: 'Caliente', price: precio }]
+/** @param {number} precio */
+const soloFrio = (precio) => [{ id: 'frio', name: 'Frío', price: precio }]
+/** @param {number} caliente @param {number} frio */
+const calienteFrio = (caliente, frio) => [...soloCaliente(caliente), ...soloFrio(frio)]
+
 /** @type {import('./src/config/types.ts').SiteConfig} */
 export const config = {
   // ─── 1. NEGOCIO ─────────────────────────────────────────────────────────
@@ -48,8 +69,10 @@ export const config = {
     tagline: 'Dulces momentos para siempre',
 
     whatsapp: {
-      number: '529613163887', // con clave de país, sin espacios ni signo +
-      display: '+52 961 316 3887', // como se lee en la página
+      // Número de PRUEBAS. Antes de abrir al público regresa el de SORELLA:
+      // number: '529613163887'   display: '+52 961 316 3887'
+      number: '529611159091', // con clave de país, sin espacios ni signo +
+      display: '+52 961 115 9091', // como se lee en la página
     },
 
     // ─── Redes sociales ───
@@ -105,7 +128,7 @@ export const config = {
   seo: {
     title: 'SORELLA | Pastelería y cafetería en Tuxtla Gutiérrez',
     description:
-      'Cheesecakes, pasteles, vintage cakes, tartaletas y café en Tuxtla Gutiérrez, Chiapas. Arma tu pedido y envíalo por WhatsApp.',
+      'Cheesecakes, pasteles, tartas y café en Tuxtla Gutiérrez, Chiapas. Arma tu pedido y envíalo por WhatsApp.',
     shareTitle: 'SORELLA: Dulces momentos para siempre',
     // Imagen de 1200 × 630 px en formato JPG, guardada en la carpeta  public
     shareImage: '/vista-previa.jpg',
@@ -124,10 +147,10 @@ export const config = {
 
     creationsTitle: 'Nuestras creaciones',
     creationsText:
-      'Cheesecakes, pasteles, tartaletas y café para una tarde cualquiera o para el día que llevas meses esperando.',
+      'Cheesecakes, pasteles, tartas y café para una tarde cualquiera o para el día que llevas meses esperando.',
 
     catalogTitle: 'Elige tu antojo',
-    searchPlaceholder: 'Buscar: fresa, café, Lotus',
+    searchPlaceholder: 'Buscar: Lotus, matcha, limón',
     customTileTitle: '¿Imaginas algo que no está aquí?',
     customTileLink: 'Diseña tu pastel',
 
@@ -137,11 +160,14 @@ export const config = {
 
     celebrationTitle: 'Hay momentos que merecen algo especial',
     celebrationText:
-      'Para bodas y eventos grandes. Cuéntanos qué estás celebrando y preparamos contigo el pastel, la mesa de postres o el catering.',
-    celebrationQuestion: '¿Qué vamos a celebrar?',
+      'Para bodas, XV años y eventos grandes. Cotiza lo que necesitas o ven a probar antes de decidir.',
     celebrationSmallCake: '¿Buscas solo un pastel? Diséñalo aquí',
-    styleHint: 'Colores, temática o un pastel que te haya gustado',
-    detailsHint: 'Sabores, alergias, lugar de entrega o lo que debamos saber',
+    quoteTab: 'Cotizar pedido para evento',
+    quoteTabText: 'Dinos qué necesitas y cuántos son.',
+    tastingTab: 'Agendar cita de degustación',
+    tastingTabText: 'Prueba y platica tu idea con nosotros.',
+    detailsHint: 'Colores, sabores, alergias, lugar de entrega o lo que debamos saber',
+    tastingHint: 'Sabores, tipo de evento o dudas que quieras resolver',
 
     houseTitle: 'Nuestra casa',
     houseText: 'Ven por una rebanada y quédate a la sobremesa.',
@@ -185,145 +211,387 @@ export const config = {
   // ─── 6. CATEGORÍAS DEL CATÁLOGO ─────────────────────────────────────────
   categories: [
     {
-      id: 'cheesecakes',
-      name: 'Cheesecakes',
+      id: 'individuales',
+      name: 'Individuales',
       photo: fotoUnsplash('photo-1702716059244-f3e8cf359112', 'Rebanada de cheesecake con salsa y fresa sobre un plato rosa'),
     },
     {
-      id: 'pasteles',
-      name: 'Pasteles',
-      photo: fotoUnsplash('photo-1641848421644-a1603f016f51', 'Rebanada de pastel con crema y fresas sobre una mesa de madera'),
+      id: 'medianos',
+      name: 'Medianos',
+      photo: fotoUnsplash('photo-1589660117682-0728d988a2d2', 'Pastel entero con crema, fresas y zarzamoras'),
     },
     {
-      id: 'tartas-cafeteria',
-      name: 'Tartas y Cafetería',
+      id: 'bebidas',
+      name: 'Bebidas',
       photo: fotoUnsplash('photo-1534778101976-62847782c213', 'Taza de café con arte latte sobre una mesa de madera', '50% 80%'),
     },
   ],
 
   // ─── 7. PRODUCTOS ───────────────────────────────────────────────────────
-  // price: null  muestra "Precio por confirmar". Para poner precio:  price: 680
-  // id: único por producto, sin espacios ni acentos.
-  // category: igual al id de una de las categorías de arriba.
+  // price: 89    precio del producto. Con  price: null  dice "Precio por confirmar".
+  // variants     en lugar de price, cuando el cliente elige una versión con su propio
+  //              precio:  calienteFrio(50, 55), soloCaliente(45), soloFrio(75)  o una
+  //              lista como la de Alfajores.
+  // id           único por producto, sin espacios ni acentos.
+  // category     igual al id de una de las categorías de arriba.
   products: [
-    // ── Cheesecakes ──────────────────────────────────────────────
+    // ── Individuales ─────────────────────────────────────────────
     {
-      id: 'cheesecake-gloria-sevillanas',
-      name: 'Cheesecake Gloria Sevillanas',
-      category: 'cheesecakes',
-      description: 'Cheesecake inspirado en la gloria, el dulce mexicano de leche quemada y nuez.',
-      price: null,
-      photo: fotoUnsplash('photo-1693947471468-c1d404413a2f', 'Rebanada de cheesecake con cubierta de caramelo', '50% 50%'),
+      id: 'cheesecake-lotus',
+      name: 'Cheesecake Lotus',
+      category: 'individuales',
+      description: 'Cheesecake con el sabor especiado y acaramelado de la galleta Lotus.',
+      price: 89,
+      photo: fotoUnsplash('photo-1690890396140-7b1c16e7aa3d', 'Rebanada de cheesecake con crema y galleta de caramelo', '35% 50%'),
     },
     {
       id: 'cheesecake-frutos-rojos',
       name: 'Cheesecake de frutos rojos',
-      category: 'cheesecakes',
+      category: 'individuales',
       description: 'Cheesecake cremoso con una cubierta brillante de frutos rojos.',
-      price: null,
+      price: 89,
       photo: fotoUnsplash('photo-1553882299-9601a48ebe6a', 'Cheesecake cubierto con frutos rojos en almíbar', '60% 60%'),
     },
     {
-      id: 'cheesecake-lotus',
-      name: 'Cheesecake Lotus',
-      category: 'cheesecakes',
-      description: 'Cheesecake con el sabor especiado y acaramelado de la galleta Lotus.',
-      price: null,
-      photo: fotoUnsplash('photo-1690890396140-7b1c16e7aa3d', 'Rebanada de cheesecake con crema y galleta de caramelo', '35% 50%'),
+      id: 'cheesecake-glorias',
+      name: 'Cheesecake de glorias',
+      category: 'individuales',
+      description: 'Cheesecake inspirado en las glorias, el dulce mexicano de leche quemada y nuez.',
+      price: 87,
+      photo: fotoUnsplash('photo-1693947471468-c1d404413a2f', 'Rebanada de cheesecake con cubierta de caramelo', '50% 50%'),
     },
-  
-    // ── Pasteles ─────────────────────────────────────────────────
     {
-      id: 'pastel-tres-leches',
-      name: 'Pastel de tres leches',
-      category: 'pasteles',
+      id: 'cheesecake-tortuga',
+      name: 'Cheesecake tortuga',
+      category: 'individuales',
+      description: 'Cheesecake al estilo tortuga, la combinación clásica de chocolate, caramelo y nuez.',
+      price: 87,
+      photo: fotoUnsplash('photo-1583528225108-295481722b35', 'Cheesecake con chocolate y caramelo que escurre', '50% 50%'),
+    },
+    {
+      id: 'rebanada-tres-leches',
+      name: 'Rebanada de tres leches',
+      category: 'individuales',
       description: 'El clásico de las celebraciones mexicanas: pan suave bañado en tres leches.',
-      price: null,
+      price: 40,
       photo: fotoUnsplash('photo-1673974798330-23e8f4c9ae05', 'Rebanada de pastel húmedo con frambuesas', '50% 55%'),
     },
     {
-      id: 'pastel-chocolate',
-      name: 'Pastel de chocolate',
-      category: 'pasteles',
-      description: 'Para quienes siempre eligen chocolate.',
-      price: null,
-      photo: fotoUnsplash('photo-1602351447937-745cb720612f', 'Pastel de chocolate con cobertura que escurre', '40% 60%'),
+      id: 'rebanada-wonka',
+      name: 'Rebanada Wonka',
+      category: 'individuales',
+      description: 'Rebanada individual. Pregúntanos por sus sabores.',
+      price: 75,
+      photo: fotoUnsplash('photo-1768260731727-275f15ed2556', 'Rebanada de pastel de chocolate con crema y cereza', '50% 50%'),
     },
     {
-      id: 'vintage-cakes',
-      name: 'Vintage cakes',
-      category: 'pasteles',
-      description: 'Pastel decorado con duya al estilo vintage. Cuéntanos color, tamaño y mensaje en las observaciones del pedido.',
-      price: null,
-      photo: fotoUnsplash('photo-1664589076780-295c86106e93', 'Pastel vintage rosa en forma de corazón con bordes de betún', '45% 55%'),
+      id: 'rebanada-reeses',
+      name: "Rebanada Reese's",
+      category: 'individuales',
+      description: 'Rebanada con el sabor de los chocolates de crema de cacahuate.',
+      price: 75,
+      photo: fotoUnsplash('photo-1517427294546-5aa121f68e8a', 'Rebanada de pastel de chocolate en capas', '50% 70%'),
     },
     {
-      id: 'mostachon-fresa',
-      name: 'Mostachón de fresa',
-      category: 'pasteles',
-      description: 'Base crujiente de mostachón, crema y fresas.',
-      price: null,
-      photo: fotoUnsplash('photo-1761637604365-d57cb1ab6f67', 'Postre de merengue con crema y fresas', '50% 55%'),
+      id: 'rebanada-zanahoria-lotus',
+      name: 'Rebanada de zanahoria con crema Lotus',
+      category: 'individuales',
+      description: 'Pastel de zanahoria con crema de galleta Lotus.',
+      price: 75,
+      photo: fotoUnsplash('photo-1595080623303-c5ae68d73e92', 'Rebanada de pastel especiado junto a una taza de té', '60% 60%'),
     },
-  
-    // ── Tartas y Cafetería ───────────────────────────────────────
     {
-      id: 'tartaletas',
-      name: 'Tartaletas',
-      category: 'tartas-cafeteria',
-      description: 'Tartas individuales. Pregúntanos por los sabores disponibles.',
-      price: null,
+      id: 'tarta-maracuya-chocolate',
+      name: 'Tarta de maracuyá con chocolate',
+      category: 'individuales',
+      description: 'Tarta individual: lo ácido del maracuyá con chocolate.',
+      price: 82,
+      photo: fotoUnsplash('photo-1645752612050-11387096849c', 'Tartas individuales de chocolate', '35% 50%'),
+    },
+    {
+      id: 'tarta-queso-de-cabra',
+      name: 'Tarta de queso de cabra',
+      category: 'individuales',
+      description: 'Con chocolate, higos y/o fresa. Escribe tu combinación en las observaciones del pedido.',
+      price: 82,
       photo: fotoUnsplash('photo-1771556621626-353ce8ecb5e9', 'Tartaleta con moras y frambuesas bajo luz cálida', '50% 60%'),
     },
     {
-      id: 'cafes',
-      name: 'Cafés',
-      category: 'tartas-cafeteria',
-      description: 'El acompañante de cualquier rebanada. Indica tu preparación favorita en las observaciones.',
-      price: null,
+      id: 'tarta-limon',
+      name: 'Tarta de limón',
+      category: 'individuales',
+      description: 'Tarta individual de limón.',
+      price: 82,
+      photo: fotoUnsplash('photo-1785695797215-4345de8ab06c', 'Tarta de limón decorada con frutos rojos', '45% 50%'),
+    },
+    {
+      id: 'tarta-platano',
+      name: 'Tarta de plátano',
+      category: 'individuales',
+      description: 'Tarta individual de plátano.',
+      price: 82,
+      photo: fotoUnsplash('photo-1550597621-b7aa1060b623', 'Rebanada de postre con caramelo y plátanos al fondo', '70% 60%'),
+    },
+    {
+      id: 'sorellitos',
+      name: 'Sorellitos',
+      category: 'individuales',
+      description: 'Un antojo individual de la casa. Pregúntanos por los sabores del día.',
+      price: 48,
+      photo: fotoUnsplash('photo-1508349307373-ab2edc239589', 'Postres pequeños variados sobre una base de cristal', '50% 50%'),
+    },
+    {
+      id: 'brownies',
+      name: 'Brownies',
+      category: 'individuales',
+      description: 'Brownie de chocolate.',
+      price: 50,
+      photo: fotoUnsplash('photo-1606313564200-e75d5e30476c', 'Brownies de chocolate apilados', '55% 50%'),
+    },
+    {
+      id: 'alfajores',
+      name: 'Alfajores',
+      category: 'individuales',
+      description: 'Galletas suaves con relleno dulce. Llévate dos y te salen mejor.',
+      variants: [
+        { id: '1-pieza', name: '1 pieza', price: 17 },
+        { id: '2-piezas', name: '2 piezas', price: 30 },
+      ],
+      photo: fotoDeReferencia('alfajor.jpg', 'Alfajor relleno con coco en la orilla', '50% 50%'),
+    },
+
+    // ── Medianos ─────────────────────────────────────────────────
+    {
+      id: 'pastel-tres-leches-dulce-de-leche',
+      name: 'Pastel de tres leches con dulce de leche',
+      category: 'medianos',
+      description: 'Pastel mediano de tres leches con dulce de leche.',
+      price: 320,
+      photo: fotoUnsplash('photo-1757450296755-f875c2dc80bf', 'Pastel rectangular con cubierta cremosa y una rebanada servida', '65% 50%'),
+    },
+    {
+      id: 'cheesecake-frutos-rojos-mediano',
+      name: 'Cheesecake de frutos rojos mediano',
+      category: 'medianos',
+      description: 'Nuestro cheesecake de frutos rojos, en tamaño mediano para compartir.',
+      price: 360,
+      photo: fotoUnsplash('photo-1622621746668-59fb299bc4d7', 'Cheesecake entero cubierto de fresas', '60% 50%'),
+    },
+    {
+      id: 'cheesecake-glorias-mediano',
+      name: 'Cheesecake de glorias mediano',
+      category: 'medianos',
+      description: 'Nuestro cheesecake de glorias, en tamaño mediano para compartir.',
+      price: 355,
+      photo: fotoUnsplash('photo-1710362778452-07fabf048bb1', 'Cheesecake entero al que le falta una rebanada', '50% 50%'),
+    },
+    {
+      id: 'cheesecake-tortuga-mediano',
+      name: 'Cheesecake tortuga mediano',
+      category: 'medianos',
+      description: 'Nuestro cheesecake tortuga, en tamaño mediano para compartir.',
+      price: 355,
+      photo: fotoUnsplash('photo-1578521167428-56f5504efafc', 'Cheesecake con hilos de chocolate y nuez', '35% 50%'),
+    },
+    {
+      id: 'cheesecake-lotus-mediano',
+      name: 'Cheesecake Lotus mediano',
+      category: 'medianos',
+      description: 'Nuestro cheesecake Lotus, en tamaño mediano para compartir.',
+      price: 390,
+      photo: fotoUnsplash('photo-1599743527873-5930a502cfc4', 'Postre con galletas de caramelo encima', '55% 60%'),
+    },
+
+    // ── Bebidas ──────────────────────────────────────────────────
+    {
+      id: 'americano',
+      name: 'Americano',
+      category: 'bebidas',
+      description: 'Café negro, recién hecho.',
+      variants: soloCaliente(45),
       photo: fotoUnsplash('photo-1514432324607-a09d9b4aefdd', 'Taza de café negro recién servido sobre una mesa de madera'),
     },
     {
-      id: 'lattes',
-      name: 'Lattes',
-      category: 'tartas-cafeteria',
+      id: 'flat-white',
+      name: 'Flat white',
+      category: 'bebidas',
+      description: 'Espresso con leche cremosa.',
+      variants: soloCaliente(70),
+      photo: fotoUnsplash('photo-1506372023823-741c83b836fe', 'Taza de café con arte latte sobre una mesa oscura', '45% 50%'),
+    },
+    {
+      id: 'latte',
+      name: 'Latte',
+      category: 'bebidas',
       description: 'Café con leche cremosa, para quedarse un rato más.',
-      price: null,
+      variants: calienteFrio(50, 55),
       photo: fotoUnsplash('photo-1621135177072-57c9b6242e7a', 'Latte en taza blanca sobre una mesa de madera clara', '50% 65%'),
     },
     {
-      id: 'refreshers',
-      name: 'Refreshers',
-      category: 'tartas-cafeteria',
-      description: 'Bebidas frías y frutales. Pregúntanos por los sabores del día.',
-      price: null,
+      id: 'chai-latte',
+      name: 'Chai latte',
+      category: 'bebidas',
+      description: 'Té chai especiado con leche.',
+      variants: calienteFrio(70, 75),
+      photo: fotoUnsplash('photo-1777013486360-699af7c80ff3', 'Bebida con espuma y canela en taza clara', '50% 50%'),
+    },
+    {
+      id: 'vainilla-latte',
+      name: 'Vainilla latte',
+      category: 'bebidas',
+      description: 'Latte con vainilla.',
+      variants: calienteFrio(55, 60),
+      photo: fotoUnsplash('photo-1593443320739-77f74939d0da', 'Latte con dibujo de hoja en la espuma', '50% 50%'),
+    },
+    {
+      id: 'avellana-latte',
+      name: 'Avellana latte',
+      category: 'bebidas',
+      description: 'Latte con avellana.',
+      variants: calienteFrio(55, 60),
+      photo: fotoUnsplash('photo-1780683072483-81ee520613ae', 'Latte cremoso con corazones en la espuma', '50% 50%'),
+    },
+    {
+      id: 'ferrero-latte',
+      name: 'Ferrero latte',
+      category: 'bebidas',
+      description: 'Latte inspirado en el chocolate con avellana.',
+      variants: calienteFrio(65, 70),
+      photo: fotoUnsplash('photo-1757672096062-95ef4bae941d', 'Dos vasos con crema e hilos de chocolate', '65% 50%'),
+    },
+    {
+      id: 'caramel-latte',
+      name: 'Caramel latte',
+      category: 'bebidas',
+      description: 'Latte con caramelo.',
+      variants: calienteFrio(65, 70),
+      photo: fotoUnsplash('photo-1461023058943-07fcbe16d735', 'Vaso de café frío con leche', '35% 60%'),
+    },
+    {
+      id: 'matcha-latte',
+      name: 'Matcha latte',
+      category: 'bebidas',
+      description: 'Té matcha con leche.',
+      variants: calienteFrio(50, 55),
+      photo: fotoDeReferencia('matcha-latte.jpg', 'Taza de matcha latte con dibujo en la espuma'),
+    },
+    {
+      id: 'matcha-vainilla',
+      name: 'Matcha vainilla',
+      category: 'bebidas',
+      description: 'Matcha latte con vainilla.',
+      variants: calienteFrio(70, 75),
+      photo: fotoDeReferencia('matcha-vainilla.jpg', 'Vaso de matcha frío con popote'),
+    },
+    {
+      id: 'orange-coffee',
+      name: 'Orange coffee',
+      category: 'bebidas',
+      description: 'Café frío con naranja.',
+      variants: soloFrio(75),
+      photo: fotoUnsplash('photo-1684439670717-b1147a7e7534', 'Vaso con bebida fría color ámbar y hielo', '50% 60%'),
+    },
+    {
+      id: 'mango-passion-refresher',
+      name: 'Mango passion refresher',
+      category: 'bebidas',
+      description: 'Bebida fría de mango y maracuyá.',
+      variants: soloFrio(75),
+      photo: fotoUnsplash('photo-1625694947547-f946153a2d60', 'Vaso con bebida amarilla y hielo', '45% 50%'),
+    },
+    {
+      id: 'berry-ginger-refresher',
+      name: 'Berry ginger refresher',
+      category: 'bebidas',
+      description: 'Bebida fría de frutos rojos y jengibre.',
+      variants: soloFrio(80),
       photo: fotoUnsplash('photo-1573500883698-e3ef47a95feb', 'Bebidas frías rosadas con hielo, fresa y limón', '25% 50%'),
+    },
+    {
+      id: 'coco-berry-refresher',
+      name: 'Coco berry refresher',
+      category: 'bebidas',
+      description: 'Bebida fría de coco y frutos rojos.',
+      variants: soloFrio(80),
+      photo: fotoUnsplash('photo-1683964022880-c2d93b41caf7', 'Bebida rosa con hielo y hojas de menta', '70% 50%'),
+    },
+    {
+      id: 'ritual',
+      name: 'Ritual',
+      category: 'bebidas',
+      description: 'Bebida fría de la casa. Pregúntanos qué lleva.',
+      variants: soloFrio(75),
+      photo: fotoUnsplash('photo-1654923064639-834d2bf32716', 'Vasos con bebidas frías y fruta deshidratada', '35% 50%'),
+    },
+    {
+      id: 'fit-caramel-latte',
+      name: 'Fit caramel latte',
+      category: 'bebidas',
+      description: 'La versión fit del caramel latte. Pregúntanos por los ingredientes.',
+      variants: calienteFrio(70, 75),
+      photo: fotoUnsplash('photo-1761783768352-e7f42bfa9988', 'Latte espolvoreado en taza blanca', '55% 50%'),
+    },
+    {
+      id: 'fit-vainilla-latte',
+      name: 'Fit vainilla latte',
+      category: 'bebidas',
+      description: 'La versión fit del vainilla latte. Pregúntanos por los ingredientes.',
+      variants: calienteFrio(60, 65),
+      photo: fotoUnsplash('photo-1485808191679-5f86510681a2', 'Café con leche en taza azul claro', '50% 50%'),
+    },
+    {
+      id: 'fit-matcha-latte-vainilla',
+      name: 'Fit matcha latte vainilla',
+      category: 'bebidas',
+      description: 'La versión fit del matcha con vainilla. Pregúntanos por los ingredientes.',
+      variants: calienteFrio(75, 80),
+      photo: fotoDeReferencia('matcha-fit.jpg', 'Vaso de matcha caliente con espuma'),
     },
   ],
 
-  // ─── 8. BODAS Y EVENTOS GRANDES ─────────────────────────────────────────
+  // ─── 8. CELEBRACIONES Y EVENTOS ─────────────────────────────────────────
+  // Pestaña "Cotizar pedido para evento"
   celebrationEvents: [
     {
-      id: 'bodas',
-      name: 'Bodas',
+      id: 'boda',
+      name: 'Boda',
       photo: fotoUnsplash('photo-1764380746142-b35392fe7428', 'Pastel blanco de tres pisos con guirnaldas de betún y cerezas', '50% 60%'),
     },
     {
-      id: 'aniversarios',
-      name: 'Aniversarios',
+      id: 'xv',
+      name: 'XV años',
       photo: fotoUnsplash('photo-1788876892990-1262984c37b2', 'Pastel blanco decorado con rosas naturales'),
     },
     {
-      id: 'mesas-de-postres',
-      name: 'Mesas de postres',
-      photo: fotoUnsplash('photo-1774660811156-af780020091c', 'Mesa de postres con bombones, flores blancas y pastel'),
+      id: 'cumpleanos',
+      name: 'Cumpleaños',
+      photo: fotoUnsplash('photo-1765150399819-ed5b9e13ff1b', 'Dos manos sostienen un pastel vintage de corazón con velas encendidas', '70% 45%'),
     },
     {
-      id: 'catering',
-      name: 'Catering para eventos',
-      photo: fotoUnsplash('photo-1765946026563-4f9db06eb328', 'Mesa de postres al aire libre bajo un árbol'),
+      id: 'empresarial',
+      name: 'Empresarial',
+      photo: fotoUnsplash('photo-1774660811156-af780020091c', 'Mesa de postres con bombones, flores blancas y pastel'),
     },
   ],
+  celebrationNeeds: [
+    { id: 'pastel', name: 'Pastel principal de varios pisos' },
+    { id: 'mesa', name: 'Mesa de postres individuales' },
+    { id: 'bocaditos', name: 'Bocaditos y alfajores' },
+  ],
+
+  // Pestaña "Agendar cita de degustación"
+  tasting: {
+    photo: fotoUnsplash('photo-1529942458412-eda69f76291d', 'Rebanada de pastel y cafés servidos junto a una ventana'),
+    // until: hora en que termina cada horario; ya no se ofrece para hoy si pasó.
+    slots: [
+      { id: 'manana', name: 'Mañana', until: '12:00' },
+      { id: 'tarde', name: 'Tarde', until: '20:00' },
+    ],
+    modes: [
+      { id: 'presencial', name: 'Presencial en cafetería' },
+      { id: 'llamada', name: 'Llamada o videollamada' },
+    ],
+  },
 
   // ─── 9. DISEÑADOR DE PASTELES ───────────────────────────────────────────
   // El total se calcula solo:  precio del tamaño + lo que sume cada opción.
@@ -335,9 +603,8 @@ export const config = {
   // La primera opción de tamaños, pisos, colores, decoraciones y coberturas es la
   // que aparece elegida al abrir el diseñador.
   cakeDesigner: {
-    // Mientras sea true, la página y el mensaje de WhatsApp aclaran que los precios
-    // son de ejemplo. Cuando pongas los tuyos, cámbialo a false.
-    examplePrices: true,
+    // Con true, la página y el mensaje de WhatsApp aclaran que los precios son de ejemplo.
+    examplePrices: false,
 
     // Estilos rápidos: cada uno aplica un color y una decoración de las listas de abajo.
     // accent es el toque final del dibujo: 'moño', 'chispas', 'corazón' o null.
@@ -350,11 +617,11 @@ export const config = {
       { id: 'aniversario', name: 'Aniversario', color: 'marfil', decoration: 'flores', accent: 'corazón' },
     ],
 
-    // Tamaños y precio base
+    // Tamaños y precio base. maxTiers es el máximo de pisos que admite cada uno.
     sizes: [
-      { id: 'chico', name: 'Chico', servings: 10, price: 450 },
-      { id: 'mediano', name: 'Mediano', servings: 20, price: 780 },
-      { id: 'grande', name: 'Grande', servings: 30, price: 1100 },
+      { id: 'chico', name: 'Chico', servings: 10, maxTiers: 2, price: 450 },
+      { id: 'mediano', name: 'Mediano', servings: 20, maxTiers: 3, price: 780 },
+      { id: 'grande', name: 'Grande', servings: 30, maxTiers: 3, price: 1100 },
     ],
 
     // Pisos (el dibujo admite 1, 2 o 3)

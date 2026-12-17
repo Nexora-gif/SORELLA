@@ -28,7 +28,7 @@ function publicFileProblem(url: string) {
 const duplicates = (ids: string[]) => ids.filter((id, index) => ids.indexOf(id) !== index)
 
 function findProblems() {
-  const { business, colors, seo, photos, gallery, categories, products, celebrationEvents, cakeDesigner } =
+  const { business, colors, seo, photos, gallery, categories, products, celebrationEvents, celebrationNeeds, tasting, cakeDesigner } =
     config
   const problems: string[] = []
 
@@ -49,16 +49,23 @@ function findProblems() {
   for (const id of [
     ...duplicates(products.map((product) => product.id)),
     ...duplicates(categoryIds),
-    ...duplicates(celebrationEvents.map((event) => event.id)),
+    ...[celebrationEvents, celebrationNeeds, tasting.slots, tasting.modes].flatMap((options) =>
+      duplicates(options.map(({ id }) => id)),
+    ),
+    ...products.flatMap(({ variants = [] }) => duplicates(variants.map(({ id }) => id))),
     ...[themes, sizes, ...extras].flatMap((options) => duplicates(options.map(({ id }) => id))),
   ]) {
     problems.push(`El id "${id}" está repetido.`)
   }
-  for (const { name, category, price } of products) {
+  for (const { name, category, price, variants } of products) {
     if (!categoryIds.includes(category)) {
       problems.push(`"${name}" usa la categoría "${category}", que no existe.`)
     }
-    if (price !== null && !(price > 0)) {
+    if ((price === undefined) === (variants === undefined) || variants?.length === 0) {
+      problems.push(`"${name}" necesita price o variants, solo uno de los dos.`)
+    }
+    const prices = variants ? variants.map((variant) => variant.price) : [price ?? null]
+    if (prices.some((amount) => amount !== null && !(amount > 0))) {
       problems.push(`"${name}" tiene un precio no válido. Usa un número mayor a 0 o null.`)
     }
   }
@@ -91,6 +98,7 @@ function findProblems() {
   const urls = [
     ...Object.values(photos),
     ...gallery,
+    tasting.photo,
     ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
   ].map(({ url }) => url)
   for (const url of new Set([...urls, seo.shareImage])) {
