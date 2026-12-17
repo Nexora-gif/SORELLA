@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react'
 import { products, store, texts, type Photo } from '../config/store'
 import {
   designDetails,
-  designPhoto,
   designPrice,
   parseDesign,
   type CakeDesign,
@@ -25,7 +24,8 @@ export interface CartState {
 export interface OrderLine {
   id: string
   name: string
-  photo: Photo
+  /** Los pasteles diseñados no llevan foto: se dibujan con sus elecciones. */
+  photo?: Photo
   unitPrice: Price
   quantity: number
   details: { label: string; value: string }[]
@@ -108,7 +108,6 @@ export function cartLines({ items, designs }: CartState): OrderLine[] {
         {
           id,
           name: texts.designerProductName,
-          photo: designPhoto(design),
           unitPrice: designPrice(design),
           quantity,
           details: designDetails(design),

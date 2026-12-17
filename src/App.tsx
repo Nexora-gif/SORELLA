@@ -88,7 +88,9 @@ function Site() {
       <ProductDialog product={product} onClose={() => setProduct(null)} />
       <CakeDesigner
         {...designer}
-        onChange={(design) => setDesigner((current) => ({ ...current, design }))}
+        onChange={(patch) =>
+          setDesigner((current) => ({ ...current, design: { ...current.design, ...patch } }))
+        }
         onClose={() => setDesigner((current) => ({ ...current, open: false }))}
         onSaved={() => {
           setDesigner({ open: false, editingId: null, design: EMPTY_DESIGN })

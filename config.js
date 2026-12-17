@@ -331,62 +331,89 @@ export const config = {
   //   price: 450   suma 450 pesos
   //   price: 0     está incluido, no cambia el total
   //   price: null  "por confirmar" (mientras el tamaño esté en null, no hay total)
+  //
+  // La primera opción de tamaños, pisos, colores, decoraciones y coberturas es la
+  // que aparece elegida al abrir el diseñador.
   cakeDesigner: {
-    photo: fotoUnsplash('photo-1765150399819-ed5b9e13ff1b', 'Dos manos sostienen un pastel vintage de corazón con velas encendidas', '70% 45%'),
+    // Mientras sea true, la página y el mensaje de WhatsApp aclaran que los precios
+    // son de ejemplo. Cuando pongas los tuyos, cámbialo a false.
+    examplePrices: true,
+
+    // Estilos rápidos: cada uno aplica un color y una decoración de las listas de abajo.
+    // accent es el toque final del dibujo: 'moño', 'chispas', 'corazón' o null.
+    themes: [
+      { id: 'coquette', name: 'Vintage / Coquette', color: 'rosa', decoration: 'vintage', accent: 'moño' },
+      { id: 'minimalista', name: 'Minimalista', color: 'marfil', decoration: 'liso', accent: null },
+      { id: 'floral', name: 'Floral', color: 'lavanda', decoration: 'flores', accent: null },
+      { id: 'infantil', name: 'Infantil', color: 'cielo', decoration: 'liso', accent: 'chispas' },
+      { id: 'chocolate-lover', name: 'Chocolate Lover', color: 'cacao', decoration: 'drip', accent: null },
+      { id: 'aniversario', name: 'Aniversario', color: 'marfil', decoration: 'flores', accent: 'corazón' },
+    ],
 
     // Tamaños y precio base
     sizes: [
-      { id: 'chico', name: 'Chico', servings: 10, price: null },
-      { id: 'mediano', name: 'Mediano', servings: 20, price: null },
-      { id: 'grande', name: 'Grande', servings: 30, price: null },
+      { id: 'chico', name: 'Chico', servings: 10, price: 450 },
+      { id: 'mediano', name: 'Mediano', servings: 20, price: 780 },
+      { id: 'grande', name: 'Grande', servings: 30, price: 1100 },
+    ],
+
+    // Pisos (el dibujo admite 1, 2 o 3)
+    tiers: [
+      { id: '1', name: '1 piso', count: 1, price: 0 },
+      { id: '2', name: '2 pisos', count: 2, price: 250 },
+      { id: '3', name: '3 pisos', count: 3, price: 480 },
+    ],
+
+    // Color del betún
+    colors: [
+      { id: 'rosa', name: 'Rosa empolvado', hex: '#EFC6C4', price: 0 },
+      { id: 'marfil', name: 'Marfil', hex: '#F8EEDD', price: 0 },
+      { id: 'durazno', name: 'Durazno', hex: '#F5CDB0', price: 0 },
+      { id: 'mantequilla', name: 'Mantequilla', hex: '#F6E3AE', price: 0 },
+      { id: 'salvia', name: 'Verde salvia', hex: '#C3CFB4', price: 0 },
+      { id: 'cielo', name: 'Azul cielo', hex: '#C0D6E4', price: 0 },
+      { id: 'lavanda', name: 'Lavanda', hex: '#D3C7E6', price: 0 },
+      { id: 'cacao', name: 'Cacao', hex: '#80543F', price: 40 },
+    ],
+
+    // Decoración. look es el dibujo: 'liso', 'vintage', 'drip' o 'flores'.
+    decorations: [
+      { id: 'liso', name: 'Liso', look: 'liso', price: 0 },
+      { id: 'vintage', name: 'Vintage con olanes y cerezas', look: 'vintage', price: 180 },
+      { id: 'drip', name: 'Drip de chocolate', look: 'drip', price: 120 },
+      { id: 'flores', name: 'Flores', look: 'flores', price: 220 },
     ],
 
     // Sabor del pan
     flavors: [
-      { id: 'vainilla', name: 'Vainilla', price: null },
-      { id: 'chocolate', name: 'Chocolate', price: null },
-      { id: 'red-velvet', name: 'Red Velvet', price: null },
-      { id: 'tres-leches', name: 'Tres Leches', price: null },
-      { id: 'zanahoria', name: 'Zanahoria', price: null },
+      { id: 'vainilla', name: 'Vainilla', price: 0 },
+      { id: 'chocolate', name: 'Chocolate', price: 0 },
+      { id: 'red-velvet', name: 'Red Velvet', price: 60 },
+      { id: 'tres-leches', name: 'Tres Leches', price: 50 },
+      { id: 'zanahoria', name: 'Zanahoria', price: 50 },
     ],
 
     // Relleno
     fillings: [
-      { id: 'fresa', name: 'Fresa', price: null },
-      { id: 'cajeta', name: 'Cajeta', price: null },
-      { id: 'nutella', name: 'Nutella', price: null },
-      { id: 'queso-crema', name: 'Queso crema', price: null },
-      { id: 'durazno', name: 'Durazno', price: null },
+      { id: 'fresa', name: 'Fresa', price: 0 },
+      { id: 'durazno', name: 'Durazno', price: 0 },
+      { id: 'cajeta', name: 'Cajeta', price: 40 },
+      { id: 'queso-crema', name: 'Queso crema', price: 60 },
+      { id: 'nutella', name: 'Nutella', price: 80 },
     ],
 
-    // Cobertura o estilo. Al elegirla cambia la foto.
+    // Cobertura
     coatings: [
-      {
-        id: 'betun',
-        name: 'Betún de mantequilla',
-        price: null,
-        photo: fotoUnsplash('photo-1693059740560-21151639561f', 'Pastel rosa con relieves de betún y cerezas doradas', '50% 45%'),
-      },
-      {
-        id: 'fondant',
-        name: 'Fondant',
-        price: null,
-        photo: fotoUnsplash('photo-1776267889674-5d2d738c81e1', 'Pastel blanco liso de varios pisos con lirios'),
-      },
-      {
-        id: 'chantilly',
-        name: 'Chantilly',
-        price: null,
-        photo: fotoUnsplash('photo-1579356094148-9b74dab60f5b', 'Pastel cubierto de crema batida con fresas'),
-      },
-      {
-        id: 'drip-cake',
-        name: 'Drip cake',
-        price: null,
-        photo: fotoUnsplash('photo-1588195538326-c5b1e9f80a1b', 'Pastel claro con chocolate que escurre por los lados'),
-      },
+      { id: 'betun', name: 'Betún de mantequilla', price: 0 },
+      { id: 'chantilly', name: 'Chantilly', price: 40 },
+      { id: 'fondant', name: 'Fondant', price: 180 },
     ],
 
+    // Dónde va la dedicatoria. Solo se cobra si el cliente escribe una.
+    dedicationPlaces: [
+      { id: 'pastel', name: 'Escrita en el pastel', price: 0 },
+      { id: 'tarjeta', name: 'En una tarjeta', price: 35 },
+    ],
     dedicationMaxLength: 60, // letras que caben en el pastel
   },
 }

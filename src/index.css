@@ -3,6 +3,9 @@
 @import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 @import '@fontsource-variable/dm-sans/wght.css';
 
+/* Celulares acostados o muy pequeños: se compactan encabezados y pies. */
+@custom-variant bajo (@media (max-height: 38rem));
+
 /* Los valores --marca-* vienen de config.js; se insertan en index.html. */
 @theme {
   --color-crema: var(--marca-fondo);
@@ -50,7 +53,7 @@
   }
 
   button:not(:disabled),
-  label:has(input[type='radio']) {
+  label:has(input[type='radio'], input[type='file']) {
     cursor: pointer;
   }
 
@@ -128,4 +131,25 @@
     );
     pointer-events: none;
   }
+}
+
+/* Tonos del pastel ilustrado: todos salen del color de betún elegido (--betun). */
+@utility betun {
+  fill: var(--betun);
+  transition: fill 0.6s var(--ease-seda);
+}
+
+@utility betun-medio {
+  fill: color-mix(in srgb, var(--betun) 88%, #3b2119);
+  transition: fill 0.6s var(--ease-seda);
+}
+
+@utility betun-claro {
+  fill: color-mix(in srgb, var(--betun) 72%, white);
+  transition: fill 0.6s var(--ease-seda);
+}
+
+@utility betun-linea {
+  stroke: color-mix(in srgb, var(--betun) 68%, #3b2119);
+  transition: stroke 0.6s var(--ease-seda);
 }

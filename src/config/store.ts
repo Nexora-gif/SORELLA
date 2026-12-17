@@ -22,10 +22,7 @@ export const {
 export const hasReferencePhotos = [
   ...Object.values(photos),
   ...gallery,
-  cakeDesigner.photo,
-  ...[...categories, ...products, ...celebrationEvents, ...cakeDesigner.coatings].map(
-    ({ photo }) => photo,
-  ),
+  ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
 ].some(({ reference }) => reference)
 
 export const fullAddress = [

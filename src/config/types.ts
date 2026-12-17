@@ -44,8 +44,32 @@ export interface CakeSize extends CakeOption {
   servings: number
 }
 
-export interface CakeCoating extends CakeOption {
-  photo: Photo
+export interface CakeTiers extends CakeOption {
+  count: 1 | 2 | 3
+}
+
+export interface CakeColor extends CakeOption {
+  /** Formato #A1B2C3. */
+  hex: string
+}
+
+/** Decoraciones que sabe dibujar la vista previa. */
+export type CakeLook = 'liso' | 'vintage' | 'drip' | 'flores'
+
+export interface CakeDecoration extends CakeOption {
+  look: CakeLook
+}
+
+export type CakeAccent = 'moño' | 'chispas' | 'corazón'
+
+export interface CakeTheme {
+  id: string
+  name: string
+  /** Debe coincidir con el id de un color. */
+  color: string
+  /** Debe coincidir con el id de una decoración. */
+  decoration: string
+  accent: CakeAccent | null
 }
 
 export interface OpeningHours {
@@ -126,12 +150,17 @@ export interface SiteConfig {
   products: Product[]
   celebrationEvents: CelebrationEvent[]
   cakeDesigner: {
-    /** Foto inicial, antes de elegir cobertura. */
-    photo: Photo
+    /** true = la página y WhatsApp aclaran que los precios son de ejemplo. */
+    examplePrices: boolean
+    themes: CakeTheme[]
     sizes: CakeSize[]
+    tiers: CakeTiers[]
+    colors: CakeColor[]
+    decorations: CakeDecoration[]
     flavors: CakeOption[]
     fillings: CakeOption[]
-    coatings: CakeCoating[]
+    coatings: CakeOption[]
+    dedicationPlaces: CakeOption[]
     dedicationMaxLength: number
   }
 }

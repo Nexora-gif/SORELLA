@@ -2,18 +2,21 @@ import { ArrowLeft, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useCart } from '../cart/cart'
 import { Button, ButtonLink, linkClass } from '../components/Button'
+import { CakePreview } from '../components/CakePreview'
 import { TextArea, TextField } from '../components/Field'
 import { Overlay } from '../components/Overlay'
 import { Photo } from '../components/Photo'
 import { Quantity } from '../components/Quantity'
 import { store, texts } from '../config/store'
-import type { CakeDesign } from '../lib/design'
+import { designLook, type CakeDesign } from '../lib/design'
 import { closedDaysHint, storeNow } from '../lib/hours'
 import { multiplyPrice, priceLabel } from '../lib/price'
 import { goTo } from '../lib/scroll'
 import { useForm } from '../lib/useForm'
 import { validateDate, validateName, validatePhone } from '../lib/validation'
 import {
+  examplePricesNote,
+  inspirationPhotos,
   METHOD_LABEL,
   orderMessage,
   totalLabel,
@@ -61,6 +64,8 @@ export function CartDrawer({ onEditDesign }: Props) {
   // Un pedido vacío siempre vuelve al primer paso (p. ej. si se vació en otra pestaña).
   const isEmpty = cart.lines.length === 0
   const current: Step = isEmpty ? 'cart' : step
+  const inspiration = inspirationPhotos(cart.lines)
+  const priceNote = examplePricesNote(cart.lines)
 
   const close = () => {
     cart.close()
@@ -128,7 +133,12 @@ export function CartDrawer({ onEditDesign }: Props) {
             <ul>
               {cart.lines.map(({ id, name, photo, quantity, unitPrice, details, design }) => (
                 <li key={id} className="flex gap-4 border-b border-espresso/15 py-5">
-                  <Photo photo={photo} sizes="88px" tag={false} className="h-28 w-22 shrink-0" />
+                  {photo && (
+                    <Photo photo={photo} sizes="88px" tag={false} className="h-28 w-22 shrink-0" />
+                  )}
+                  {design && (
+                    <CakePreview still {...designLook(design)} className="h-28 w-22 shrink-0 bg-lino p-1" />
+                  )}
                   <div className="flex min-w-0 flex-1 flex-col">
                     <h3 className="text-[1.375rem] leading-tight font-medium">{name}</h3>
                     <p className="text-sm text-espresso/80">
@@ -143,6 +153,12 @@ export function CartDrawer({ onEditDesign }: Props) {
                           </div>
                         ))}
                       </dl>
+                    )}
+                    {design?.inspiration && (
+                      <p className="mt-2 flex items-center gap-2 text-sm">
+                        <img src={design.inspiration} alt="" className="size-10 object-cover" />
+                        Con foto de inspiración
+                      </p>
                     )}
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 pt-3">
                       <Quantity
@@ -184,6 +200,7 @@ export function CartDrawer({ onEditDesign }: Props) {
               <span>Total</span>
               <span className="text-right">{totalLabel(cart.lines)}</span>
             </p>
+            {priceNote && <p className="text-sm">{priceNote}</p>}
             <Notice />
             <Button className="w-full" onClick={() => setStep('checkout')}>
               Continuar
@@ -292,6 +309,19 @@ export function CartDrawer({ onEditDesign }: Props) {
           <p className="mt-4">
             {store.name} te responde por ahí para confirmar disponibilidad y cotización.
           </p>
+          {inspiration.length > 0 && (
+            <div className="mt-6 flex items-center gap-4 bg-lino p-4">
+              <div className="flex shrink-0 gap-1.5">
+                {inspiration.slice(0, 2).map((image, i) => (
+                  <img key={i} src={image} alt="" className="size-16 object-cover" />
+                ))}
+              </div>
+              <p className="text-sm leading-relaxed">
+                <strong className="font-medium">Adjunta tu foto en el chat.</strong> WhatsApp no deja
+                que la página la envíe por ti.
+              </p>
+            </div>
+          )}
           <div className="mt-8 grid gap-3">
             <ButtonLink href={sentUrl} target="_blank" rel="noreferrer">
               Abrir WhatsApp de nuevo

@@ -1,5 +1,5 @@
 import type { OrderLine } from '../cart/cart'
-import { store } from '../config/store'
+import { cakeDesigner, store } from '../config/store'
 import { formatDate } from './format'
 import { multiplyPrice, priceLabel, sumPrices } from './price'
 import { nationalPhone } from './validation'
@@ -36,20 +36,34 @@ export const totalLabel = (lines: OrderLine[]) =>
     'Por confirmar',
   )
 
+/** Aviso mientras config.js siga con los precios de muestra del diseñador. */
+export const examplePricesNote = (lines: OrderLine[]) =>
+  cakeDesigner.examplePrices && lines.some(({ design }) => design)
+    ? 'El precio del pastel diseñado es un ejemplo; falta la cotización final.'
+    : null
+
+export const inspirationPhotos = (lines: OrderLine[]) =>
+  lines.flatMap(({ design }) => design?.inspiration || [])
+
 const field = (label: string, value: string) => (value.trim() ? `*${label}:* ${value.trim()}` : null)
 
 const compose = (lines: (string | null)[]) => lines.filter((line) => line !== null).join('\n')
 
 export function orderMessage(lines: OrderLine[], form: OrderForm) {
+  const note = examplePricesNote(lines)
   return compose([
     `Hola ${store.name}, quiero hacer un pedido.`,
     '',
     '*Mi pedido*',
-    ...lines.flatMap(({ name, quantity, unitPrice, details }) => [
+    ...lines.flatMap(({ name, quantity, unitPrice, details, design }) => [
       `• ${quantity} x ${name} (${priceLabel(multiplyPrice(unitPrice, quantity))})`,
       ...details.map(({ label, value }) => `   ${label}: ${value}`),
+      ...(design?.inspiration
+        ? ['   *Imagen de referencia:* adjunté una foto, lista para enviar en este chat']
+        : []),
     ]),
     `*Total:* ${totalLabel(lines)}`,
+    note && `_${note}_`,
     '',
     '*Mis datos*',
     field('Modalidad', METHOD_LABEL[form.method]),

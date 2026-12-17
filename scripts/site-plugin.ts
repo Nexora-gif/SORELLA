@@ -41,14 +41,16 @@ function findProblems() {
     }
   }
 
+  const { themes, sizes, tiers, colors: cakeColors, decorations, dedicationPlaces } = cakeDesigner
+  const { flavors, fillings, coatings } = cakeDesigner
+  const extras = [tiers, cakeColors, decorations, flavors, fillings, coatings, dedicationPlaces]
+
   const categoryIds = categories.map(({ id }) => id)
   for (const id of [
     ...duplicates(products.map((product) => product.id)),
     ...duplicates(categoryIds),
     ...duplicates(celebrationEvents.map((event) => event.id)),
-    ...[cakeDesigner.sizes, cakeDesigner.flavors, cakeDesigner.fillings, cakeDesigner.coatings].flatMap(
-      (options) => duplicates(options.map((option) => option.id)),
-    ),
+    ...[themes, sizes, ...extras].flatMap((options) => duplicates(options.map(({ id }) => id))),
   ]) {
     problems.push(`El id "${id}" está repetido.`)
   }
@@ -61,23 +63,35 @@ function findProblems() {
     }
   }
 
-  const { sizes, flavors, fillings, coatings } = cakeDesigner
   for (const { name, price } of sizes) {
     if (price !== null && !(price > 0)) {
       problems.push(`Tamaño "${name}": el precio base debe ser un número mayor a 0 o null.`)
     }
   }
-  for (const { name, price } of [...flavors, ...fillings, ...coatings]) {
+  for (const { name, price } of extras.flat()) {
     if (price !== null && !(price >= 0)) {
       problems.push(`Opción "${name}" del diseñador: usa un número, 0 si está incluida, o null.`)
     }
   }
 
+  for (const { name, hex } of cakeColors) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+      problems.push(`Color "${name}" del diseñador: "${hex}" no es válido. Usa el formato #A1B2C3.`)
+    }
+  }
+  for (const { name, color, decoration } of themes) {
+    if (!cakeColors.some(({ id }) => id === color)) {
+      problems.push(`La temática "${name}" usa el color "${color}", que no existe.`)
+    }
+    if (!decorations.some(({ id }) => id === decoration)) {
+      problems.push(`La temática "${name}" usa la decoración "${decoration}", que no existe.`)
+    }
+  }
+
   const urls = [
-    cakeDesigner.photo,
     ...Object.values(photos),
     ...gallery,
-    ...[...categories, ...products, ...celebrationEvents, ...coatings].map(({ photo }) => photo),
+    ...[...categories, ...products, ...celebrationEvents].map(({ photo }) => photo),
   ].map(({ url }) => url)
   for (const url of new Set([...urls, seo.shareImage])) {
     if (url.startsWith('https://')) continue

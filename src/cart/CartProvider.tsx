@@ -25,7 +25,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     } catch {
-      // sin almacenamiento disponible
+      // Sin espacio: se guarda el pedido sin las fotos de inspiración, que son lo que más pesa.
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(state, (key, value) => (key === 'inspiration' ? '' : value)),
+        )
+      } catch {
+        // almacenamiento bloqueado
+      }
     }
   }, [state])
 
